@@ -1,12 +1,13 @@
 // Builds dist/ from site/ and assets/photos/: copies static files, writes resized AVIF/WebP/JPEG
 // photos with all embedded metadata (camera, date, GPS) removed, and fills in <picture> tags.
+import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
-const WIDTHS = [640, 1100, 1600, 2400];
-const PHOTOS = { bridge: "assets/photos/bridge.jpg", "tunnel-view": "assets/photos/tunnel-view.jpg" };
+const WIDTHS = [480, 800, 1280];
+const PHOTOS = { bamboo: "assets/photos/bamboo.jpg", torii: "assets/photos/torii.jpg", "tokyo-tower": "assets/photos/tokyo-tower.jpg" };
 const FORMATS = [
-  ["avif", (s) => s.avif({ quality: 50, effort: 6 })],
+  ["avif", (s) => s.avif({ quality: 50, effort: 4 })],
   ["webp", (s) => s.webp({ quality: 74 })],
   ["jpg", (s) => s.jpeg({ quality: 78, mozjpeg: true })],
 ];
@@ -37,9 +38,17 @@ html = html.replace(/<!--photo:([\w-]+) sizes="([^"]+)" alt="([^"]+)" (.*?)-->/g
   return [
     `<source type="image/avif" srcset="${srcset(name, "avif")}" sizes="${sizes}">`,
     `      <source type="image/webp" srcset="${srcset(name, "webp")}" sizes="${sizes}">`,
-    `      <img src="/photos/${name}-${Math.min(1600, w)}.jpg" srcset="${srcset(name, "jpg")}" sizes="${sizes}" width="${w}" height="${Math.round(w * ratio)}" alt="${alt}" ${attrs}>`,
+    `      <img src="/photos/${name}-${w}.jpg" srcset="${srcset(name, "jpg")}" sizes="${sizes}" width="${w}" height="${Math.round(w * ratio)}" alt="${alt}" ${attrs}>`,
   ].join("\n");
 });
 if (html.includes("<!--photo:")) throw new Error("a photo placeholder in index.html was not filled in");
 await writeFile("dist/index.html", html);
+
+// The stylesheet's address carries a hash of its contents, so a cached copy is never stale.
+const cssHash = createHash("sha256").update(await readFile("site/styles.css")).digest("hex").slice(0, 10);
+for (const page of ["index.html", "404.html"]) {
+  const text = await readFile(`dist/${page}`, "utf8");
+  if (!text.includes('href="/styles.css"')) throw new Error(`${page} does not link the stylesheet`);
+  await writeFile(`dist/${page}`, text.replace('href="/styles.css"', `href="/styles.css?v=${cssHash}"`));
+}
 console.log(`built dist/ with ${Object.keys(built).length} photos at widths ${JSON.stringify(Object.fromEntries(Object.entries(built).map(([k, v]) => [k, v.widths])))}`);

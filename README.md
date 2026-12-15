@@ -2,7 +2,7 @@
 
 A single static page: plain HTML and CSS, no JavaScript and no third-party requests.
 
-- `site/` holds the page, stylesheet, favicons and the font (Bricolage Grotesque, SIL Open Font License).
+- `site/` holds the page, stylesheet, favicons and the fonts (Pixelify Sans and Bricolage Grotesque, both under the SIL Open Font License).
 - `assets/photos/` holds the original photographs. They are never served as-is.
 - `build.mjs` writes `dist/`: it copies `site/`, resizes each photo to AVIF, WebP and JPEG at several
   widths with all embedded metadata removed, and fills in the `<picture>` tags.
