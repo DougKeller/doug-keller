@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doug Keller</title>
+  <meta name="description" content="Doug Keller is the lead architect of SonderMind's shared AI agent platform and AI software factory.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f1f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1512" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://doug-keller.com/">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <meta property="og:title" content="Doug Keller">
+  <meta property="og:description" content="Lead architect of SonderMind's shared AI agent platform and AI software factory.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://doug-keller.com/">
+  <meta property="og:image" content="https://doug-keller.com/photos/bridge-1600.jpg">
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <header class="hero">
+    <picture>
+      <!--photo:bridge sizes="100vw" alt="A person in a blue hoodie, seen from behind, standing on a wooden footbridge and looking into a pine forest." loading="eager" fetchpriority="high"-->
+    </picture>
+    <div class="wrap hero-text">
+      <h1>Doug Keller</h1>
+      <p class="role">I design the platforms that AI agents run on, and the checks that tell us whether they work.</p>
+      <nav class="links" aria-label="Profiles">
+        <a href="https://www.linkedin.com/in/doug-keller/" rel="me noopener">LinkedIn</a>
+        <a href="https://github.com/DougKeller" rel="me noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="about" aria-labelledby="about-h">
+      <h2 id="about-h">About</h2>
+      <div class="prose">
+        <p>My work is the part of an AI system that has to hold up after the demo: the runtime agents execute in, the boundaries between services, and the evaluations that decide whether a change ships.</p>
+        <p>I started as a full-stack engineer and team lead, mostly in Ruby on Rails and Angular, and I still like owning a problem from the database to the pixel. These days I reach for Rust first, keep services small, and would rather measure something than argue about it.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="work-h">
+      <h2 id="work-h">Experience</h2>
+      <ol class="timeline">
+        <li>
+          <span class="when">Now</span>
+          <div>
+            <h3>SonderMind</h3>
+            <p>Lead architect of the shared AI agent platform and AI software factory.</p>
+          </div>
+        </li>
+        <li>
+          <span class="when">From 2019</span>
+          <div>
+            <h3>Top Echelon Software</h3>
+            <p>Software engineer and team lead. Led development of Big Biller, applicant-tracking software for independent recruiting firms, after Top Echelon separated from Patriot Software.</p>
+          </div>
+        </li>
+        <li>
+          <span class="when">2017 to 2019</span>
+          <div>
+            <h3>Patriot Software</h3>
+            <p>Software engineer and team lead. Managed a small team and helped lead core product development on Big Biller.</p>
+          </div>
+        </li>
+        <li>
+          <span class="when">2015 to 2017</span>
+          <div>
+            <h3>Patriot Software</h3>
+            <p>Software engineering intern. Helped rewrite Big Biller from the ground up.</p>
+          </div>
+        </li>
+        <li>
+          <span class="when">2013 to 2017</span>
+          <div>
+            <h3>The University of Akron</h3>
+            <p>Bachelor of Science in computer science with a minor in mathematics, summa cum laude.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="build-h">
+      <h2 id="build-h">How I build</h2>
+      <dl class="rules">
+        <div>
+          <dt>Prove it before you optimize it.</dt>
+          <dd>No caches, queues or clever concurrency until a measurement or a real failure asks for them.</dd>
+        </div>
+        <div>
+          <dt>Fail loudly.</dt>
+          <dd>A missing value or an unparseable model response is an error, not a reason to quietly substitute something else.</dd>
+        </div>
+        <div>
+          <dt>Keep secrets at the edge.</dt>
+          <dd>The component that runs an agent holds no credentials. Each secret has exactly one home.</dd>
+        </div>
+        <div>
+          <dt>Generate the diagram from the code.</dt>
+          <dd>An architecture map that is drawn by hand is out of date by the next commit.</dd>
+        </div>
+        <div>
+          <dt>Let tools hold the line.</dt>
+          <dd>If a rule matters, a linter or a check enforces it. Memory and good intentions don't scale.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <figure class="band">
+    <picture>
+      <!--photo:tunnel-view sizes="100vw" alt="Yosemite Valley from Tunnel View under low cloud, with El Capitan on the left and Bridalveil Fall on the right." loading="lazy"-->
+    </picture>
+    <figcaption class="wrap">Tunnel View, Yosemite.</figcaption>
+  </figure>
+
+  <footer class="wrap">
+    <nav aria-label="Elsewhere">
+      <a href="https://www.linkedin.com/in/doug-keller/" rel="me noopener">LinkedIn</a>
+      <a href="https://github.com/DougKeller" rel="me noopener">GitHub</a>
+    </nav>
+    <p class="colophon">This page is plain HTML and CSS. The <a href="https://github.com/DougKeller/doug-keller">source is on GitHub</a>.</p>
+  </footer>
+</body>
+</html>
