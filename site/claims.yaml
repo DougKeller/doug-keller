@@ -1,0 +1,19 @@
+# The six claims on the How I build page and the home teaser. Each names the article that argues it.
+- claim: One way to do each thing.
+  why: A second way is a defect that hasn't been observed yet. A check that can fail enforces it.
+  article: one-way-and-proof
+- claim: Proof from a real run, not a claim.
+  why: Passing tests don't prove a change works. A real run, seen where people look, does.
+  article: one-way-and-proof
+- claim: Text is a suggestion.
+  why: A rule that must hold lives in deterministic code, not in a prompt or a ticket.
+  article: decisions-at-the-right-layer
+- claim: Distrust is a map of missing checks.
+  why: The trust we withhold from agents is proportional to the inner loops we haven't built.
+  article: loops-on-loops
+- claim: Keep the lineage.
+  why: Know where every fact and decision came from, or the system turns to slop over time.
+  article: prioritize-with-evidence
+- claim: Your words, not your agent's.
+  why: Say when you defer to an agent. Understanding matters more than the polished answer.
+  article: your-words-your-agents-words

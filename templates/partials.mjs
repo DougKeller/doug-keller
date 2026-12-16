@@ -1,0 +1,54 @@
+// Shared page parts. Every page is built from these, so the header, theme picker and footer have one source.
+export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const NAV = [["/", "Home"], ["/how-i-build/", "How I build"], ["/writing/", "Writing"], ["/#about", "About"]];
+
+// The only script on the site: it restores and remembers the visitor's theme choice.
+const THEME_SCRIPT = `<script>const t=localStorage.getItem("theme");if(t)document.getElementById("t-"+t).checked=true;document.addEventListener("change",e=>{if(e.target.name==="theme")localStorage.setItem("theme",e.target.value)});</script>`;
+
+function themePicker() {
+  const opt = (value, label, dot, note, checked = "") =>
+    `<input type="radio" name="theme" id="t-${value}" value="${value}"${checked}><label for="t-${value}"><span class="dot ${dot}" aria-hidden="true"></span>${label}${note ? ` <span class="sr">(${note})</span>` : ""}</label>`;
+  return `<fieldset class="theme"><legend class="label">Theme</legend><div class="seg">${opt("system", "Auto", "auto", "", " checked")}${opt("light", "Kyoto", "kyoto", "light")}${opt("dark", "Tokyo", "tokyo", "dark")}</div></fieldset>`;
+}
+
+export function page({ title, description, path, current, body, head = "", bodyStart = "" }) {
+  const nav = NAV.map(([href, label]) => `<a class="tap" href="${href}"${label === current ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+  const fullTitle = title === "Doug Keller" ? title : `${title} · Doug Keller`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(fullTitle)}</title>
+  <meta name="description" content="${esc(description)}">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ebe5dc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151415" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://doug-keller.com${path}">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="Doug Keller: Writing" href="/feed.xml">
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <meta property="og:title" content="${esc(fullTitle)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="https://doug-keller.com${path}">
+  <meta property="og:image" content="https://doug-keller.com/photos/bamboo-1280.jpg">
+${head}</head>
+<body>
+${bodyStart}<a class="skip" href="#main">Skip to content</a>
+<header class="wrap bar"><a class="home tap" href="/">Doug Keller</a><div class="bar-right"><nav aria-label="Site">${nav}</nav>${themePicker()}</div></header>
+${body}
+<footer class="wrap"><p>Plain HTML and CSS, plus a few lines of JavaScript that remember your theme. Colours measured from my own photographs of Kyoto and Tokyo. <a href="https://github.com/DougKeller/doug-keller">Source on GitHub</a></p></footer>
+${THEME_SCRIPT}
+</body>
+</html>
+`;
+}
+
+export const minutes = (text) => Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 230));

@@ -1,11 +1,16 @@
 # doug-keller.com
 
-A single static page: plain HTML and CSS, no JavaScript and no third-party requests.
+A static site: plain HTML and CSS, a few lines of JavaScript that remember the theme choice, and no third-party requests.
 
-- `site/` holds the page, stylesheet, favicons and the fonts (Pixelify Sans and Bricolage Grotesque, both under the SIL Open Font License).
+- `articles/` holds the writing, one Markdown file per article. Front matter needs `title`, `summary`, `date` and `source`.
+- `site/claims.yaml` holds the claims on the How I build page; each names the article that argues it.
+- `templates/` renders every page from one shared header, theme picker and footer.
+- `site/` holds the stylesheet, 404 page, favicons and the fonts (Pixelify Sans and Bricolage Grotesque, both under the SIL Open Font License).
+- `STYLE.md` is the style guide: colours, type, components and effects.
 - `assets/photos/` holds the original photographs. They are never served as-is.
-- `build.mjs` writes `dist/`: it copies `site/`, resizes each photo to AVIF, WebP and JPEG at several
-  widths with all embedded metadata removed, and fills in the `<picture>` tags.
+- `build.mjs` writes `dist/`: it copies `site/`, resizes the photo to AVIF, WebP and JPEG at several
+  widths with all embedded metadata removed, renders every page and the Atom feed, and fails on a missing
+  front-matter field or a link to an article that does not exist.
 
 ```sh
 npm ci
