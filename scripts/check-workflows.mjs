@@ -2,7 +2,7 @@
 // slow pipeline is stopped instead of running up minutes. Run: node scripts/check-workflows.mjs
 import { readdirSync, readFileSync } from "node:fs";
 
-const MAX_MINUTES = 5;
+const MAX_MINUTES = 2;
 const dir = ".github/workflows";
 const problems = [];
 
