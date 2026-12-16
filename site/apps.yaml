@@ -1,0 +1,8 @@
+# The apps listed on the signed-in directory (directory.doug-keller.com), in this order.
+# Each one is behind the same sign-in gate; the gate, not this list, decides who gets in.
+- name: Misu
+  host: misu.doug-keller.com
+  summary: The household assistant's portal.
+- name: Photo Moments
+  host: photos.doug-keller.com
+  summary: The Japan trip library, mood boards and labelling.

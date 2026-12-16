@@ -6,7 +6,7 @@ import { Marked } from "marked";
 import sharp from "sharp";
 import YAML from "yaml";
 import { esc, minutes } from "./templates/partials.mjs";
-import { article, home, howIBuild, writingIndex } from "./templates/pages.mjs";
+import { article, directory, home, howIBuild, writingIndex } from "./templates/pages.mjs";
 
 const WIDTHS = [480, 800, 1280];
 const PHOTOS = { bamboo: "assets/photos/bamboo.jpg" };
@@ -18,8 +18,9 @@ const FORMATS = [
 const REQUIRED = ["title", "summary", "date", "source"];
 
 await rm("dist", { recursive: true, force: true });
+await rm("dist-directory", { recursive: true, force: true });
 await mkdir("dist/photos", { recursive: true });
-await cp("site", "dist", { recursive: true, filter: (src) => !src.endsWith("claims.yaml") });
+await cp("site", "dist", { recursive: true, filter: (src) => !src.endsWith(".yaml") });
 
 // Photos
 const built = {};
@@ -100,6 +101,13 @@ for (const [i, a] of articles.entries()) {
   await write(`/writing/${a.slug}/`, article({ a, newer: articles[i - 1], older: articles[i + 1] }));
 }
 
+// The signed-in directory goes in its own folder with its own copy of the static files, so the
+// public address never serves it. It lists apps from site/apps.yaml.
+const apps = YAML.parse(await readFile("site/apps.yaml", "utf8"));
+for (const a of apps) for (const key of ["name", "host", "summary"]) if (!a[key]) throw new Error(`apps.yaml: an app is missing "${key}"`);
+await cp("site", "dist-directory", { recursive: true, filter: (src) => !src.endsWith(".yaml") && !src.endsWith("robots.txt") });
+await writeFile("dist-directory/index.html", directory({ apps }));
+
 // Atom feed
 const updated = `${articles[0].date}T00:00:00Z`;
 const entries = articles.map((a) => `  <entry>
@@ -124,10 +132,10 @@ ${entries}
 
 // The stylesheet's address carries a hash of its contents, so a cached copy is never stale.
 const cssHash = createHash("sha256").update(await readFile("site/styles.css")).digest("hex").slice(0, 10);
-const pages = ["/index.html", "/how-i-build/index.html", "/writing/index.html", "/404.html", ...articles.map((a) => `/writing/${a.slug}/index.html`)];
+const pages = ["dist/index.html", "dist/how-i-build/index.html", "dist/writing/index.html", "dist/404.html", ...articles.map((a) => `dist/writing/${a.slug}/index.html`), "dist-directory/index.html", "dist-directory/404.html"];
 for (const p of pages) {
-  const text = await readFile(`dist${p}`, "utf8");
+  const text = await readFile(p, "utf8");
   if (!text.includes('href="/styles.css"')) throw new Error(`${p} does not link the stylesheet`);
-  await writeFile(`dist${p}`, text.replace('href="/styles.css"', `href="/styles.css?v=${cssHash}"`));
+  await writeFile(p, text.replace('href="/styles.css"', `href="/styles.css?v=${cssHash}"`));
 }
-console.log(`built dist/: ${articles.length} articles, ${claims.length} claims, ${pages.length} pages`);
+console.log(`built dist/ and dist-directory/: ${articles.length} articles, ${claims.length} claims, ${apps.length} apps, ${pages.length} pages`);

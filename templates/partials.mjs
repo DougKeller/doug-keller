@@ -2,6 +2,10 @@
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const NAV = [["/", "Home"], ["/how-i-build/", "How I build"], ["/writing/", "Writing"], ["/#about", "About"]];
+// The two hosts a page can be built for. The directory is the signed-in landing page: it has its own
+// address, sits behind the sign-in gate, and is served from a separate folder (see the Dockerfile).
+export const SITE = "https://doug-keller.com";
+export const DIRECTORY = "https://directory.doug-keller.com";
 
 // The only script on the site: it restores and remembers the visitor's theme choice.
 const THEME_SCRIPT = `<script>const t=localStorage.getItem("theme");if(t)document.getElementById("t-"+t).checked=true;document.addEventListener("change",e=>{if(e.target.name==="theme")localStorage.setItem("theme",e.target.value)});</script>`;
@@ -12,8 +16,13 @@ function themePicker() {
   return `<fieldset class="theme"><legend class="label">Theme</legend><div class="seg">${opt("system", "Auto", "auto", "", " checked")}${opt("light", "Kyoto", "kyoto", "light")}${opt("dark", "Tokyo", "tokyo", "dark")}</div></fieldset>`;
 }
 
-export function page({ title, description, path, current, body, head = "", bodyStart = "" }) {
-  const nav = NAV.map(([href, label]) => `<a class="tap" href="${href}"${label === current ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+export function page({ title, description, path, current, body, head = "", bodyStart = "", directory = false }) {
+  const origin = directory ? DIRECTORY : SITE;
+  // The gate answers /cdn-cgi/access/logout on every address it protects.
+  const nav = directory ? "" : `<nav aria-label="Site">${NAV.map(([href, label]) => `<a class="tap" href="${href}"${label === current ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
+  // Signing in lands on the directory. The gate answers /cdn-cgi/access/logout on every address it protects.
+  const account = directory ? `<a class="tap account" href="/cdn-cgi/access/logout">Sign out</a>` : `<a class="tap account" href="${DIRECTORY}/">Sign in</a>`;
+  if (directory) head = `  <meta name="robots" content="noindex">\n${head}`;
   const fullTitle = title === "Doug Keller" ? title : `${title} · Doug Keller`;
   return `<!doctype html>
 <html lang="en">
@@ -25,24 +34,24 @@ export function page({ title, description, path, current, body, head = "", bodyS
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ebe5dc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#151415" media="(prefers-color-scheme: dark)">
-  <link rel="canonical" href="https://doug-keller.com${path}">
+  <link rel="canonical" href="${origin}${path}">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="alternate" type="application/atom+xml" title="Doug Keller: Writing" href="/feed.xml">
+  <link rel="alternate" type="application/atom+xml" title="Doug Keller: Writing" href="${SITE}/feed.xml">
   <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <meta property="og:title" content="${esc(fullTitle)}">
   <meta property="og:description" content="${esc(description)}">
-  <meta property="og:url" content="https://doug-keller.com${path}">
-  <meta property="og:image" content="https://doug-keller.com/photos/bamboo-1280.jpg">
+  <meta property="og:url" content="${origin}${path}">
+  <meta property="og:image" content="${SITE}/photos/bamboo-1280.jpg">
 ${head}</head>
 <body>
 ${bodyStart}<a class="skip" href="#main">Skip to content</a>
-<header class="wrap bar"><a class="home tap" href="/">Doug Keller</a><div class="bar-right"><nav aria-label="Site">${nav}</nav>${themePicker()}</div></header>
+<header class="wrap bar"><a class="home tap" href="${directory ? SITE : ""}/">Doug Keller</a><div class="bar-right">${nav}${themePicker()}</div>${account}</header>
 ${body}
 <footer class="wrap"><p>Plain HTML and CSS, plus a few lines of JavaScript that remember your theme. Colours measured from my own photographs of Kyoto and Tokyo. <a href="https://github.com/DougKeller/doug-keller">Source on GitHub</a></p></footer>
 ${THEME_SCRIPT}
