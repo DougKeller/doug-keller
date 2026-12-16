@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "check": "node scripts/check-workflows.mjs"
   },
   "devDependencies": {
     "marked": "^18.4.2",
