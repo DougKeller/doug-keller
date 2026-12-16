@@ -27,5 +27,5 @@ A push to `master` runs `.github/workflows/deploy.yml`: it builds the image and 
 the server over SSH, where the site container restarts on it. Run it by hand from the Actions
 tab with "Run workflow".
 
-Every workflow job must set `timeout-minutes`, at most 5. `npm run check` enforces this and
+Every workflow job must set `timeout-minutes`, at most 2. `npm run check` enforces this and
 the deploy job runs it first.
