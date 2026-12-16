@@ -15,3 +15,12 @@ docker run --rm -p 8080:8080 doug-keller-site
 ```
 
 The 2020 Angular version of the site is at the `angular-2020` tag.
+
+## Deploy
+
+A push to `master` runs `.github/workflows/deploy.yml`: it builds the image and streams it to
+the server over SSH, where the site container restarts on it. Run it by hand from the Actions
+tab with "Run workflow".
+
+Every workflow job must set `timeout-minutes`, at most 5. `npm run check` enforces this and
+the deploy job runs it first.
