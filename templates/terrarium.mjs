@@ -45,7 +45,7 @@ export function terrarium({ view, articles, claims, bySlug }) {
 <html lang="en">
 ${head({ ...v, extra: `  <link rel="stylesheet" href="/terrarium.css">\n  <script>document.documentElement.classList.add("js")</script>\n  <script type="module" src="/terrarium.js"></script>\n` })}
 <body class="terrarium" data-title="Doug Keller"${open ? ` data-open="${open}"` : ""}>
-<header class="wrap bar plain"><span class="home">Doug Keller</span><div class="bar-right">${themePicker()}</div><a class="tap account" href="${DIRECTORY}/">Sign in</a></header>
+<header class="wrap bar plain"><span class="home">Doug Keller</span>${themePicker()}<a class="tap account" href="${DIRECTORY}/">Sign in</a></header>
 <div id="stage">
   <canvas id="world" aria-hidden="true"></canvas>
   <nav id="spots" aria-label="Site">${SPOTS.map(spot).join("")}</nav>

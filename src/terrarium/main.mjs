@@ -79,9 +79,9 @@ document.addEventListener("change", (e) => { if (e.target.name === "theme") sync
 systemDark.addEventListener("change", syncPlace);
 
 // Hints that things can be clicked. Each in turn glints (and on a touch screen, which has no
-// hover, shows its name for a moment): the two ways out first, then the rest, then round again in
+// hover, shows its name for a moment): what there is to read first, then the ways out, then round again in
 // a new order, more slowly. Nothing is skipped and nothing repeats within a round.
-const FIRST_ROUND = ["go1", "go2", "about", "writing", "signin", "build"];
+const FIRST_ROUND = ["writing", "about", "build", "go1", "go2", "signin"];
 function hints(dt) {
   S.flash = Math.max(0, (S.flash ?? 0) - dt);
   if (S.hinting && (S.hintLeft -= dt) <= 0) {
@@ -149,12 +149,13 @@ cv.addEventListener("pointerdown", (e) => {
     const fig = S.actors.fig;
     fig.to = Math.min(walkRange[1], Math.max(walkRange[0], x));
     fig.wave = 0;
+    S.flash = 1.2;
     return;
   }
   // A tap on empty glass startles the animals and, for a moment, rings everything that can be clicked.
   if (y < inner.y1) {
     startle(S, x, y);
-    S.flash = 0.7;
+    S.flash = 1.2;
   }
 });
 nav.querySelector('[data-spot="doug"]').addEventListener("click", () => {

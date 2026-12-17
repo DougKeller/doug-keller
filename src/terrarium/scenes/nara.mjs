@@ -222,7 +222,7 @@ export default {
   palette,
   surface: ["#dcc6b4", "#c7ab97", "#a98b77"],
   decor: ["tuft", "tuft", "flower", "fern"],
-  slots: [{ id: "about", w: 29 }, { id: "writing", w: 21 }, { id: "signin", w: 29 }, { id: "rail", w: 13, optional: true }, { id: "go1", w: 30 }, { id: "go2", w: 19 }],
+  slots: [{ id: "about", w: 29 }, { id: "signin", w: 29 }, { id: "writing", w: 21 }, { id: "rail", w: 13, optional: true }, { id: "go1", w: 30 }, { id: "go2", w: 19 }],
   make(L, A, t) {
     const H = clamp(L.tallH - 2, 60, 128);
     const pagodas = [0, 1, 2, 3, 4].map((lit) => makePagoda(t.canvas, H, lit));

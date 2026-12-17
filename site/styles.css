@@ -73,7 +73,7 @@ footer p { margin: 0; color: var(--muted); max-width: var(--measure); }
 }
 
 /* Theme: one button showing the current colours, which opens the list of places (radios). */
-.theme { position: relative; }
+.theme { position: relative; margin-left: auto; }
 .theme summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap); padding: 0 0.75rem; border: 1px solid var(--rule); cursor: pointer; font-size: 0.95rem; list-style: none; }
 .theme summary::-webkit-details-marker { display: none; }
 .theme summary:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
@@ -87,9 +87,8 @@ footer p { margin: 0; color: var(--muted); max-width: var(--measure); }
 .theme .dot.now { background: linear-gradient(90deg, var(--paper) 50%, var(--signal) 50%); }
 .theme input:checked + label { font-weight: 700; box-shadow: inset 4px 0 0 var(--signal); }
 .theme input:focus-visible + label { outline: 3px solid var(--signal); outline-offset: -3px; }
-/* On a phone the button sits at the left of its row, so the list opens rightward. */
-@media (max-width: 44rem) { .theme fieldset { left: 0; right: auto; } }
 .bar-right { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 2rem; margin-left: auto; }
+.bar-right + .theme { margin-left: 1.5rem; }
 /* Sign in (or out) sits at the far end of the header; on phones it shares the first row with the logo. */
 .account { font-weight: 560; margin-left: 1rem; }
 /* The signed-in directory: one row per app, its address in the first column. */
@@ -103,6 +102,9 @@ footer p { margin: 0; color: var(--muted); max-width: var(--measure); }
   .account { margin-left: 0; }
   .apps li { grid-template-columns: 1fr; }
   .bar nav { gap: 0 1rem; flex-wrap: wrap; }
+  /* The name is already the way home, so the Home link gives up its place on a narrow row. */
+  .bar nav a[href="/"] { display: none; }
+  .bar-right + .theme { margin-left: auto; }
 }
 
 }

@@ -92,7 +92,7 @@ export function render(g, S, P) {
     px(g, PAL.h, L.burrowLamp.x, L.burrowLamp.y);
     S.made.lit?.(g, S, P);
   }
-  if (S.flash > 0) for (const id of ["about", "writing", "signin", "go1", "go2", "build"]) pointed(g, S, P[id], still);
+  if (S.flash > 0) for (const id of ["about", "writing", "signin", "go1", "go2", "build"]) pointed(g, S, { ...P[id], frame: false }, still);
   else if (P[S.hover]) pointed(g, S, P[S.hover], still);
   else if (P[S.hinting]) pointed(g, S, P[S.hinting], still);
   drawGlow(g, S);

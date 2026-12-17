@@ -10,7 +10,7 @@ export const SITE = "https://doug-keller.com";
 export const DIRECTORY = "https://directory.doug-keller.com";
 
 // The one script every page carries: it restores and remembers the visitor's theme choice.
-export const THEME_SCRIPT = `<script>const t=document.getElementById("t-"+localStorage.getItem("theme"));if(t)t.checked=true;document.addEventListener("change",e=>{if(e.target.name==="theme")localStorage.setItem("theme",e.target.value)});</script>`;
+export const THEME_SCRIPT = `<script>const t=document.getElementById("t-"+localStorage.getItem("theme"));if(t)t.checked=true;document.addEventListener("change",e=>{if(e.target.name==="theme")localStorage.setItem("theme",e.target.value)});const d=document.querySelector("details.theme");if(d){document.addEventListener("pointerdown",e=>{if(!d.contains(e.target))d.open=false});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&d.open){d.open=false;d.querySelector("summary").focus()}})}</script>`;
 
 // One compact control: it shows the current theme's colours, and opens a list of the places.
 export function themePicker() {
@@ -57,9 +57,9 @@ export function page({ title, description, path, current, body, bodyStart = "", 
 ${head({ title, description, path, origin, extra: directory ? '  <meta name="robots" content="noindex">\n' : "" })}
 <body>
 ${bodyStart}<a class="skip" href="#main">Skip to content</a>
-<header class="wrap bar"><a class="home tap" href="${directory ? SITE : ""}/">Doug Keller</a><div class="bar-right">${nav}${themePicker()}</div>${account}</header>
+<header class="wrap bar"><a class="home tap" href="${directory ? SITE : ""}/">Doug Keller</a><div class="bar-right">${nav}</div>${themePicker()}${account}</header>
 ${body}
-<footer class="wrap"><p>The home page is a pixel terrarium drawn in the browser; these pages are plain HTML and CSS. Colours measured from my own photographs of Kyoto and Tokyo. <a href="https://github.com/DougKeller/doug-keller">Source on GitHub</a></p></footer>
+<footer class="wrap"><p>The home page is a pixel terrarium drawn in the browser; these pages are plain HTML and CSS. Each theme takes its colours from my photographs of one place in Japan. <a href="https://github.com/DougKeller/doug-keller">Source on GitHub</a></p></footer>
 ${THEME_SCRIPT}
 </body>
 </html>

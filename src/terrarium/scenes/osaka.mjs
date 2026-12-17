@@ -128,7 +128,7 @@ export default {
   palette,
   surface: ["#b9b2a6", "#8f8a86", "#6b6670"],
   decor: [],
-  slots: [{ id: "about", w: 24 }, { id: "writing", w: 25 }, { id: "signin", w: 26 }, { id: "go2", w: 30 }],
+  slots: [{ id: "about", w: 24 }, { id: "signin", w: 26 }, { id: "writing", w: 25 }, { id: "go2", w: 30 }],
   make(L, A, t) {
     const { inner, gy } = L, top = inner.y0;
     const print = { w: 26, h: 34, y: Math.max(top + 16, gy - 42 - 34) };

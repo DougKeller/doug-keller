@@ -119,7 +119,7 @@ export default {
   surface: ["#cbc4b6", "#aca598", "#8a8478"],
   decor: ["paver", "paver", "paver", "moss", "mossWide"],
   slots: [
-    { id: "garden", w: 20, optional: true }, { id: "signin", w: 30 }, { id: "about", w: 21 }, { id: "writing", w: 30 },
+    { id: "about", w: 21 }, { id: "signin", w: 30 }, { id: "writing", w: 30 }, { id: "garden", w: 20, optional: true },
     { id: "go1", w: 15 }, { id: "go2", w: 28 },
   ],
   make(L, A, t) {
