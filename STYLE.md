@@ -16,9 +16,10 @@ The home page is a scene, not a document. Its rules:
 
 - **No words in the scene.** A thing's name appears only while it is pointed at or focused. Panels carry the words.
 - **Every clickable thing is a real link or button** laid over the canvas, at least 44px, named for screen readers. The canvas only draws.
-- **One sign that a thing can be clicked:** a white one-pixel ring on hover and focus. Now and then one of them glints, as a hint.
+- **One sign that a thing can be clicked:** a white one-pixel ring on hover and focus. As a hint, each thing in turn glints (the two ways out first); on a touch screen it also shows its ring and name for a moment. A tap on empty glass rings them all.
 - **Whole pixels.** The scene is drawn small and shown at a whole number of screen pixels per scene pixel. Borders, shadows and tags in the scene are sized in that unit (`--px`).
-- **Six places, one set of roles.** Every place has something tall in four parts (Experience), something of paper (Writing), a door (Sign in) and two ways out (a window, painting, alley, train or gate). The crab and the figure are the same everywhere.
+- **Six places, one set of roles.** Every place has something tall in four parts (Experience), lines of text (Writing), a vermilion door with a brass knob (Sign in) and two ways out (a window, painting, alley, train or gate), each showing the emblem of the place it leads to. A framed picture always means a way out. The crab and the figure are the same everywhere.
+- **Nothing that cannot be clicked outshines what can.** Scenery is paler, dimmer and slower than the seven things.
 - **Travel is a cut, not a fade.** The picture closes in on the way out in five steps while it breaks into blocks, then the new place resolves out of blocks.
 - **Sprites are drawn in day colours.** Night is a light map multiplied over the still scenery once per night level, with each place's lamps, windows and signs lit on top.
 - **Stepped, not smooth.** Day and night change in six steps; panels grow out of the thing clicked in six.

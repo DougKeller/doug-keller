@@ -10,18 +10,24 @@ in Photo Moments. Every place has the same seven things to click, in its own for
 | Role | Opens | Kyoto | Tokyo | Kanazawa | Hakone | Nara | Osaka |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Something tall in four parts | Experience, at `/about/` | Bamboo grove | Pagoda | Utility pole | Ropeway pylon | Pagoda | Billboard building |
-| Paper or print | Writing, at `/writing/` | Notebook on a rock | Print kiosk | Bookshop | Timetable board | Prayer plaques | Menu wall |
-| A door | Sign in, to the directory | House | Izakaya | Teahouse | Station | Temple gate | Shopfront |
-| A way out | Another place | Window: Tokyo | Station: Hakone | Print: Tokyo | Gondola: Kanazawa | Train: Osaka | Print: Nara |
-| A second way out | Another place | Torii: Nara | Alley: Osaka | Alley: Kyoto | Painting: Kyoto | Torii: Kyoto | Arcade: Tokyo |
+| Lines of text | Writing, at `/writing/` | Notebook on a rock | Print kiosk | Bookshop | Timetable book | Prayer plaques | Paper menus |
+| A vermilion door | Sign in, to the directory | House | Izakaya | Teahouse | Station | Temple gate | Shopfront |
+| A way out | The next place | Window: Kanazawa | Station: Hakone | Print: Hakone | Gondola: Kanazawa | Train: Osaka | Print: Nara |
+| A second way out | The one before | Torii: Nara | Alley: Osaka | Alley: Kyoto | Painting: Tokyo | Torii: Kyoto | Arcade: Tokyo |
 | The crab in its burrow | How I build, at `/how-i-build/` | | | | | | |
 | The figure | Waves. Click the ground and he walks there | | | | | | |
+
+The places form a ring (Tokyo, Hakone, Kanazawa, Kyoto, Nara, Osaka, and round again), so every way
+out has a way back, and each way out shows the place it leads to.
 
 The place is also the theme: travelling changes the colours of the panels and the article pages, and
 the choice is remembered. With no choice made, the tank shows Kyoto by day and Tokyo by night.
 
-Also: a tap on the glass startles the crab (and the koi, where there is a pond), and the brass mister on
-the lid makes it rain.
+Also: a tap on the glass startles the crab (and the koi, where there is a pond) and rings everything
+that can be clicked for a moment, and the brass mister on the lid makes it rain.
+
+`npm run check` checks the workflows, that no source file passes 300 lines, and that every place has
+a theme and fits the narrowest phone.
 
 - `src/terrarium/` is the scene. `scenes/` holds one file for each place (`scenes/README.md` says what a
   place must export); `sprites.mjs` holds the shared pixel art as text, `palette.mjs` its colours,
