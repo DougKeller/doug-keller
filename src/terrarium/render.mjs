@@ -104,9 +104,12 @@ export function render(g, S, P) {
     g.globalCompositeOperation = "source-over";
   }
   if (dark) lit(g, S, P);
-  g.globalAlpha = dark ? 0.05 : 0.1;
-  g.drawImage(S.shaft, 0, 0);
-  g.globalAlpha = 1;
+  // Sunlight from the window, by day only.
+  if (!dark) {
+    g.globalAlpha = 0.1;
+    g.drawImage(S.shaft, 0, 0);
+    g.globalAlpha = 1;
+  }
 
   // The thing being pointed at gets a white ring, as in an old adventure game.
   const on = P[S.hover];
