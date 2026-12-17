@@ -1,7 +1,7 @@
 // Builds the scene for a window size, and works out where each thing is on a given frame.
 import { crabFrame, figureFrame, makeActors } from "./actors.mjs";
 import { makeBackdrop, makeGlass, makeShaft } from "./backdrop.mjs";
-import { bake, canvas, mirror, rng } from "./bake.mjs";
+import { bake, mirror, rng } from "./bake.mjs";
 import { makeBamboo, makeBridge } from "./bamboo.mjs";
 import { makeFx, seedFx } from "./fx.mjs";
 import { layout, SIZES } from "./layout.mjs";
@@ -39,7 +39,7 @@ export function makeScene(vw, vh, A, before) {
     L, A, rand: Math.random, time: before?.time ?? 0, night: before?.night ?? 0, nightTo: before?.nightTo ?? 0,
     hover: null, pointer: null, rain: 0, intro: before ? 1 : 0, hint: 3,
     backDay: makeBackdrop(L, false, A), backNight: makeBackdrop(L, true, A), glass: makeGlass(L), shaft: makeShaft(L),
-    bamboo: makeBamboo(SIZES.bamboo + 4, L.bambooH, rng(5)), bridge: makeBridge(L), light: canvas(L.W, L.H),
+    bamboo: makeBamboo(SIZES.bamboo + 4, L.bambooH, rng(5)), bridge: makeBridge(L), statics: [],
     decor: decor(L, A), fx: makeFx(), actors: makeActors(L, Math.random),
   };
   seedFx(S);

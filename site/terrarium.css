@@ -54,8 +54,8 @@
 .js .sheet-head { position: sticky; top: 0; z-index: 1; background: var(--paper); padding-top: 0.5rem; }
 .js .sheet-head canvas { display: block; }
 /* A panel grows out of the thing that was clicked, in hard steps, and shrinks back into it. */
-.sheet.grow { animation: sheet-in 0.3s steps(6) backwards; }
-.sheet.closing { animation: sheet-out 0.22s steps(5) forwards; }
+.sheet.grow { animation: sheet-in 0.2s steps(6) backwards; }
+.sheet.closing { animation: sheet-out 0.15s steps(5) forwards; }
 @keyframes sheet-in { from { clip-path: inset(var(--from)); } to { clip-path: inset(calc(-3 * var(--px))); } }
 @keyframes sheet-out { from { clip-path: inset(calc(-3 * var(--px))); } to { clip-path: inset(var(--from)); } }
 

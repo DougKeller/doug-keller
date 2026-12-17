@@ -2,6 +2,7 @@
 // the theme and the panels to the scene.
 import { startle, updateCrab, updateFigure, updateKoi } from "./actors.mjs";
 import { updateFx } from "./fx.mjs";
+import { layout } from "./layout.mjs";
 import { bindPanels } from "./panels.mjs";
 import { mosaic, render } from "./render.mjs";
 import { makeAssets, makeScene, pose } from "./scene.mjs";
@@ -44,6 +45,9 @@ systemDark.addEventListener("change", () => syncTheme(false));
 
 function resize() {
   const first = !S;
+  // A phone's address bar sliding away fires resize without changing the scene's size: skip those.
+  const next = layout(innerWidth, innerHeight);
+  if (S && next.W === S.L.W && next.H === S.L.H && next.scale === S.L.scale) return;
   S = makeScene(innerWidth, innerHeight, A, S);
   const { L } = S;
   cv.width = L.W;
