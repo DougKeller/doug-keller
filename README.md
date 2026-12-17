@@ -1,17 +1,37 @@
 # doug-keller.com
 
-A static site: plain HTML and CSS, a few lines of JavaScript that remember the theme choice, and no third-party requests.
+The home page is a pixel terrarium: a glass tank drawn on a canvas, with no words until you point at
+something. The things in it are the navigation. Everything else is plain HTML and CSS, and there are no
+third-party requests.
 
+| In the tank | Opens |
+| --- | --- |
+| The bamboo grove (four stalks, one per place on the timeline) | Experience, at `/about/` |
+| The crab in its burrow | How I build, at `/how-i-build/` |
+| The notebook on the rock | Writing, at `/writing/` |
+| The stone lantern | Switches between Kyoto (day) and Tokyo (night) |
+| The house | Sign in, to the directory |
+| The figure | Waves. Click the ground and he walks there |
+
+Also: a tap on the glass startles the koi and the crab, the brass mister on the lid makes it rain, and
+fireflies follow the pointer at night.
+
+- `src/terrarium/` is the scene. `sprites.mjs` holds the pixel art as text, `palette.mjs` its colours,
+  `layout.mjs` fits it to the window, `render.mjs` paints a frame, `panels.mjs` opens the panels and
+  keeps the address in step. The build bundles it into one file with esbuild.
+- `templates/terrarium.mjs` renders the page. It is served at `/`, `/writing/`, `/how-i-build/` and
+  `/about/`: the same scene with a different panel open, so a refresh or a shared link lands on the
+  same view. The panels are ordinary HTML, so with scripts off the page is a plain document.
 - `articles/` holds the writing, one Markdown file per article. Front matter needs `title`, `summary`, `date` and `source`.
-- `site/claims.yaml` holds the claims on the How I build page; each names the article that argues it.
+- `site/claims.yaml` holds the claims in the How I build panel; each names the article that argues it.
 - `site/apps.yaml` lists the apps on the signed-in directory.
-- `templates/` renders every page from one shared header, theme picker and footer.
-- `site/` holds the stylesheet, 404 page, favicons and the fonts (Pixelify Sans and Bricolage Grotesque, both under the SIL Open Font License).
+- `templates/pages.mjs` and `partials.mjs` render the article pages and the directory from one shared head, header and footer.
+- `site/` holds the stylesheets, 404 page, favicons, the share image and the fonts (Pixelify Sans and Bricolage Grotesque, both under the SIL Open Font License).
 - `STYLE.md` is the style guide: colours, type, components and effects.
-- `assets/photos/` holds the original photographs. They are never served as-is.
-- `build.mjs` writes `dist/`: it copies `site/`, resizes the photo to AVIF, WebP and JPEG at several
-  widths with all embedded metadata removed, renders every page and the Atom feed, and fails on a missing
-  front-matter field or a link to an article that does not exist.
+- `assets/photos/` holds the original photographs. They are not served; the bamboo grove in the tank is drawn from one of them.
+- `build.mjs` writes `dist/`: it copies `site/`, bundles the scene, renders every page and the Atom feed,
+  and fails on a missing front-matter field or a link to an article that does not exist.
+- `npm run check` fails on a workflow job without a short timeout, and on a source file over 300 lines.
 
 ```sh
 npm ci
@@ -22,7 +42,7 @@ docker run --rm -p 8080:8080 doug-keller-site
 
 ## Sign in and the directory
 
-"Sign in" in the header goes to `directory.doug-keller.com`, which sits behind the Google sign-in
+The house in the tank, and "Sign in" in the header of the other pages, go to `directory.doug-keller.com`, which sits behind the Google sign-in
 gate (Cloudflare Access) and lists the household's apps from `site/apps.yaml`. Each app has its
 own address behind the same gate, so going straight to one lands on it after sign-in.
 

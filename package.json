@@ -4,11 +4,11 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "check": "node scripts/check-workflows.mjs"
+    "check": "node scripts/check-workflows.mjs && node scripts/check-lines.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "marked": "^18.4.2",
-    "sharp": "^0.34.0",
     "yaml": "^2.9.1"
   }
 }

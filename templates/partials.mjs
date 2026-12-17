@@ -1,32 +1,25 @@
 // Shared page parts. Every page is built from these, so the header, theme picker and footer have one source.
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const NAV = [["/", "Home"], ["/how-i-build/", "How I build"], ["/writing/", "Writing"], ["/#about", "About"]];
+const NAV = [["/", "Home"], ["/how-i-build/", "How I build"], ["/writing/", "Writing"], ["/about/", "Experience"]];
 // The two hosts a page can be built for. The directory is the signed-in landing page: it has its own
 // address, sits behind the sign-in gate, and is served from a separate folder (see the Dockerfile).
 export const SITE = "https://doug-keller.com";
 export const DIRECTORY = "https://directory.doug-keller.com";
 
 // The only script on the site: it restores and remembers the visitor's theme choice.
-const THEME_SCRIPT = `<script>const t=localStorage.getItem("theme");if(t)document.getElementById("t-"+t).checked=true;document.addEventListener("change",e=>{if(e.target.name==="theme")localStorage.setItem("theme",e.target.value)});</script>`;
+export const THEME_SCRIPT = `<script>const t=localStorage.getItem("theme");if(t)document.getElementById("t-"+t).checked=true;document.addEventListener("change",e=>{if(e.target.name==="theme")localStorage.setItem("theme",e.target.value)});</script>`;
 
-function themePicker() {
+export function themePicker() {
   const opt = (value, label, dot, note, checked = "") =>
     `<input type="radio" name="theme" id="t-${value}" value="${value}"${checked}><label for="t-${value}"><span class="dot ${dot}" aria-hidden="true"></span>${label}${note ? ` <span class="sr">(${note})</span>` : ""}</label>`;
   return `<fieldset class="theme"><legend class="label">Theme</legend><div class="seg">${opt("system", "Auto", "auto", "", " checked")}${opt("light", "Kyoto", "kyoto", "light")}${opt("dark", "Tokyo", "tokyo", "dark")}</div></fieldset>`;
 }
 
-export function page({ title, description, path, current, body, head = "", bodyStart = "", directory = false }) {
-  const origin = directory ? DIRECTORY : SITE;
-  // The gate answers /cdn-cgi/access/logout on every address it protects.
-  const nav = directory ? "" : `<nav aria-label="Site">${NAV.map(([href, label]) => `<a class="tap" href="${href}"${label === current ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
-  // Signing in lands on the directory. The gate answers /cdn-cgi/access/logout on every address it protects.
-  const account = directory ? `<a class="tap account" href="/cdn-cgi/access/logout">Sign out</a>` : `<a class="tap account" href="${DIRECTORY}/">Sign in</a>`;
-  if (directory) head = `  <meta name="robots" content="noindex">\n${head}`;
+// The <head> every page shares. `extra` is for a page's own stylesheet or script.
+export function head({ title, description, path, origin = SITE, extra = "" }) {
   const fullTitle = title === "Doug Keller" ? title : `${title} · Doug Keller`;
-  return `<!doctype html>
-<html lang="en">
-<head>
+  return `<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(fullTitle)}</title>
@@ -47,13 +40,23 @@ export function page({ title, description, path, current, body, head = "", bodyS
   <meta property="og:title" content="${esc(fullTitle)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${origin}${path}">
-  <meta property="og:image" content="${SITE}/photos/bamboo-1280.jpg">
-${head}</head>
+  <meta property="og:image" content="${SITE}/og.png">
+${extra}</head>`;
+}
+
+export function page({ title, description, path, current, body, bodyStart = "", directory = false }) {
+  const origin = directory ? DIRECTORY : SITE;
+  const nav = directory ? "" : `<nav aria-label="Site">${NAV.map(([href, label]) => `<a class="tap" href="${href}"${label === current ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>`;
+  // Signing in lands on the directory. The gate answers /cdn-cgi/access/logout on every address it protects.
+  const account = directory ? `<a class="tap account" href="/cdn-cgi/access/logout">Sign out</a>` : `<a class="tap account" href="${DIRECTORY}/">Sign in</a>`;
+  return `<!doctype html>
+<html lang="en">
+${head({ title, description, path, origin, extra: directory ? '  <meta name="robots" content="noindex">\n' : "" })}
 <body>
 ${bodyStart}<a class="skip" href="#main">Skip to content</a>
 <header class="wrap bar"><a class="home tap" href="${directory ? SITE : ""}/">Doug Keller</a><div class="bar-right">${nav}${themePicker()}</div>${account}</header>
 ${body}
-<footer class="wrap"><p>Plain HTML and CSS, plus a few lines of JavaScript that remember your theme. Colours measured from my own photographs of Kyoto and Tokyo. <a href="https://github.com/DougKeller/doug-keller">Source on GitHub</a></p></footer>
+<footer class="wrap"><p>The home page is a pixel terrarium drawn in the browser; these pages are plain HTML and CSS. Colours measured from my own photographs of Kyoto and Tokyo. <a href="https://github.com/DougKeller/doug-keller">Source on GitHub</a></p></footer>
 ${THEME_SCRIPT}
 </body>
 </html>

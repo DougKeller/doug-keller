@@ -1,0 +1,72 @@
+/* The terrarium page. With scripts on, the scene fills the window and the panels open over it.
+   With scripts off, the panels are a plain page, one after another. --px is one scene pixel on screen. */
+:root { --px: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#stage { display: none; }
+.js .plain { display: none; }
+.js body.terrarium { height: 100dvh; overflow: hidden; background: #d9d0c0; }
+.js #stage { display: block; position: fixed; inset: 0; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+#world { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+
+/* A clickable thing in the scene. The canvas draws it; this element is what gets clicked. */
+.spot { position: absolute; left: 0; top: 0; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.spot:hover, .spot:focus-visible { background: none; }
+.spot:focus-visible { outline: var(--px) dashed #fff; outline-offset: var(--px); }
+/* Its name: the only words in the scene, shown while it is pointed at or focused. */
+.tag { position: absolute; left: 50%; bottom: calc(100% + 4 * var(--px)); translate: -50% 0; visibility: hidden; pointer-events: none; white-space: nowrap;
+  padding: 0.4rem 0.65rem; background: var(--paper); color: var(--ink); border: var(--px) solid var(--ink); box-shadow: var(--px) var(--px) 0 var(--signal);
+  font-family: var(--pixel); font-size: 1.25rem; font-weight: 500; line-height: 1; font-variant-ligatures: none; }
+.spot:hover .tag, .spot:focus-visible .tag { visibility: visible; animation: tag-in 0.12s steps(2); }
+.spot[data-tag="inside"] .tag { bottom: auto; top: calc(3 * var(--px)); }
+.spot[data-side="left"] .tag { left: 0; translate: 0 0; }
+.spot[data-side="right"] .tag { left: auto; right: 0; translate: 0 0; }
+@keyframes tag-in { from { translate: -50% calc(2 * var(--px)); opacity: 0; } }
+/* Touch screens have no hover: there a name shows for a moment when its thing glints. */
+@media (hover: none) { .spot:hover .tag { visibility: hidden; } .spot.hint .tag { visibility: visible; animation: tag-in 0.12s steps(2); } }
+
+/* While a panel is open the scene dims behind it, in three steps, and keeps moving. */
+.js #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s steps(3); background: #151415; }
+.js body[data-open] #stage::after { opacity: 0.5; }
+
+/* Panels */
+.sheet { max-width: 46rem; margin: 3rem auto; padding-inline: var(--gutter); }
+.sheet-head { display: flex; align-items: center; gap: 0.75rem; border-bottom: 2px solid var(--ink); }
+.sheet-head canvas { display: none; image-rendering: pixelated; flex: none; width: 48px; height: 32px; }
+.sheet-title { flex: 1; margin: 0; font-size: 1.75rem; font-weight: 600; line-height: var(--tap); outline: none; }
+.sheet .lede { font-size: 1.2rem; max-width: var(--measure); }
+.sheet .posts li { grid-template-columns: 9rem minmax(0, 1fr); }
+.close { display: none; }
+.elsewhere { display: flex; gap: 1.5rem; margin: 1rem 0 0; }
+
+.claims { list-style: none; margin: 0; padding: 0; counter-reset: claim; }
+.claims li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); padding-block: 1rem 0.5rem; border-bottom: 1px solid var(--rule); counter-increment: claim; }
+.claims li::before { content: counter(claim, decimal-leading-zero); color: var(--muted); font-weight: 600; }
+.claims h3 { margin: 0; font-size: 1.15rem; font-weight: 640; line-height: 1.3; }
+.claims p { margin: 0.2rem 0 0; color: var(--muted); }
+
+.js .sheet { display: none; position: fixed; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; margin: 0;
+  width: min(46rem, 100vw - 8 * var(--px)); max-height: calc(100dvh - 8 * var(--px)); overflow: auto; overscroll-behavior: contain;
+  padding: 0 clamp(1rem, 4vw, 2rem) 1.5rem; background: var(--paper); border: var(--px) solid var(--ink); box-shadow: calc(2 * var(--px)) calc(2 * var(--px)) 0 var(--signal); }
+.js .sheet.open { display: block; }
+.js .sheet-head { position: sticky; top: 0; z-index: 1; background: var(--paper); padding-top: 0.5rem; }
+.js .sheet-head canvas { display: block; }
+/* A panel grows out of the thing that was clicked, in hard steps, and shrinks back into it. */
+.sheet.grow { animation: sheet-in 0.3s steps(6) backwards; }
+.sheet.closing { animation: sheet-out 0.22s steps(5) forwards; }
+@keyframes sheet-in { from { clip-path: inset(var(--from)); } to { clip-path: inset(calc(-3 * var(--px))); } }
+@keyframes sheet-out { from { clip-path: inset(calc(-3 * var(--px))); } to { clip-path: inset(var(--from)); } }
+
+/* More below: a pixel arrow at the foot of a panel, which goes when the panel is scrolled to its end. */
+.js .sheet::after { content: ""; position: sticky; bottom: 0.5rem; display: block; width: 20px; height: 12px; margin: 0.5rem auto -1rem; background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 66%, 60% 66%, 60% 100%, 40% 100%, 40% 66%, 20% 66%, 20% 33%, 0 33%); opacity: 0; }
+@supports (animation-timeline: scroll()) { .js .sheet::after { animation: more linear both; animation-timeline: scroll(nearest); } }
+@keyframes more { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Close: a pixel cross, drawn from one square and its shadows so it takes the ink colour of either theme. */
+.js .close { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin-right: -0.5rem; color: var(--ink); text-decoration: none; }
+.close::before { content: ""; --u: 4px; width: var(--u); height: var(--u); background: currentColor; translate: calc(-2 * var(--u)) calc(-2 * var(--u));
+  box-shadow: calc(4 * var(--u)) 0, var(--u) var(--u), calc(3 * var(--u)) var(--u), calc(2 * var(--u)) calc(2 * var(--u)), var(--u) calc(3 * var(--u)), calc(3 * var(--u)) calc(3 * var(--u)), 0 calc(4 * var(--u)), calc(4 * var(--u)) calc(4 * var(--u)); }
+.close:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+
+@media (max-width: 44rem) { .sheet .posts li, .claims li { grid-template-columns: 1fr; } .claims li::before { font-size: 0.95rem; } }

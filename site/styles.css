@@ -19,7 +19,7 @@ a { color: var(--signal); text-decoration: underline; text-decoration-thickness:
 /* External links show where they go. The household's own addresses are not external. */
 a[href^="http"]:not([href*="doug-keller.com"])::after { content: "↗"; display: inline-block; margin-left: 0.2em; font-size: 0.85em; text-decoration: none; }
 /* Pixel face: logo and section heads only (1.25rem and up), never for digits. */
-h2, .home { font-family: var(--pixel); font-variant-ligatures: none; }
+h2, .home, .sheet-title { font-family: var(--pixel); font-variant-ligatures: none; }
 /* Display: condensed heavy grotesque; the hard offset shadow is the retro note, matching the photo shadow. */
 h1 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-stretch: 75%; letter-spacing: -0.01em; text-shadow: 0.05em 0.05em 0 var(--shadow); }
 .label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
@@ -31,30 +31,13 @@ h1 { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800
 .bar nav { display: flex; gap: 0 1.5rem; font-weight: 560; }
 .bar nav a[aria-current] { color: var(--ink); text-decoration-color: var(--ink); }
 
-.hero { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 4rem; align-items: center; padding-block: 3rem 0; }
-h1 { margin: 0; font-size: clamp(3.5rem, 1.2rem + 9vw, 8.5rem); line-height: 0.88; }
-.role { margin: 1.5rem 0 0; max-width: 30ch; font-size: 1.6rem; line-height: 1.3; color: var(--muted); }
-.latest { margin-top: 1.25rem; }
-.shot img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 30%; box-shadow: 8px 8px 0 var(--signal); max-height: 70vh; }
-
+h1 { margin: 0; }
 .sec { padding-block: 4.5rem 0; }
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; border-bottom: 2px solid var(--ink); padding-bottom: 0.5rem; }
-.sec-head h2 { margin: 0; font-size: 1.5rem; font-weight: 600; white-space: nowrap; }
-.sum { color: var(--muted); font-size: 0.95rem; }
-.lede { max-width: var(--measure); color: var(--muted); margin: 1rem 0 0.5rem; }
+.notfound h1 { font-size: clamp(3.5rem, 1.2rem + 9vw, 8.5rem); line-height: 0.88; }
 
-.ledger { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.ledger th { text-align: left; padding: 0.75rem 1rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
-.ledger td { vertical-align: top; padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--rule); }
-.ledger .n { width: 3rem; color: var(--muted); font-weight: 600; }
-.ledger .claim { width: 32%; }
-.ledger td.claim { font-weight: 640; font-size: 1.15rem; line-height: 1.3; }
-.ledger .why { color: var(--muted); }
-.ledger .proof { width: 16rem; }
+
 /* The square marks a link to an article. */
 .art::before { content: ""; flex: none; width: 0.55rem; height: 0.55rem; margin-right: 0.5rem; background: var(--signal); }
-.proof a { line-height: 1.3; align-items: flex-start; padding-top: 0.15rem; }
-.proof a.art::before { margin-top: 0.4rem; }
 
 .posts { list-style: none; margin: 0; padding: 0; }
 .posts li { display: grid; grid-template-columns: 10rem minmax(0,1fr); gap: 1.5rem; padding-block: 1rem; border-bottom: 1px solid var(--rule); align-items: baseline; }
@@ -62,10 +45,6 @@ h1 { margin: 0; font-size: clamp(3.5rem, 1.2rem + 9vw, 8.5rem); line-height: 0.8
 .posts a { font-size: 1.25rem; font-weight: 640; }
 .posts p { margin: 0.1rem 0 0; color: var(--muted); max-width: var(--measure); }
 
-.about { display: grid; grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr); gap: 1rem 4rem; margin-top: 1rem; }
-.about p { margin: 0 0 1rem; }
-.about dl { margin: 0; }
-.about dd { margin: 0.15rem 0 1rem; }
 
 .article { display: grid; grid-template-columns: 14rem minmax(0, var(--measure)); gap: 4rem; padding-block: 3rem 0; }
 .toc { position: sticky; top: 1.5rem; align-self: start; }
@@ -90,18 +69,7 @@ footer { margin-top: 4.5rem; border-top: 2px solid var(--ink); padding-block: 1r
 footer p { margin: 0; color: var(--muted); max-width: var(--measure); }
 
 @media (max-width: 44rem) {
-  .hero { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 1.5rem; }
-  .hero .shot { order: -1; padding-right: 8px; }
-  .shot img { aspect-ratio: 4/3; }
-  .role { font-size: 1.3rem; }
-  .ledger thead { display: none; }
-  .ledger, .ledger tbody, .ledger tr, .ledger td { display: block; width: 100% !important; }
-  .ledger tr { display: grid; grid-template-columns: 2.25rem 1fr; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
-  .ledger td { border: 0; padding: 0; }
-  .ledger td.n { grid-row: 1 / span 3; }
-  .ledger td.why { margin: 0.3rem 0 0.1rem; }
   .posts li { grid-template-columns: 1fr; gap: 0; }
-  .about { grid-template-columns: 1fr; }
   .article { grid-template-columns: 1fr; gap: 0; }
   .toc { display: none; }
   .next { grid-template-columns: 1fr; }
@@ -127,10 +95,6 @@ footer p { margin: 0; color: var(--muted); max-width: var(--measure); }
 /* The signed-in directory: one row per app, its address in the first column. */
 .apps li { grid-template-columns: 14rem minmax(0,1fr); }
 
-/* Home teaser for the How I build page */
-.teaser { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 3rem; align-items: center; margin-top: 1rem; }
-.teaser ol { margin: 0; padding-left: 1.4rem; columns: 2; column-gap: 3rem; font-weight: 600; }
-.teaser li { margin-bottom: 0.4rem; break-inside: avoid; }
 .page-intro { max-width: var(--measure); padding-block: 3rem 0; }
 .page-intro h1 { font-size: clamp(2.75rem, 1rem + 5vw, 5rem); line-height: 1; }
 .page-intro p { color: var(--muted); font-size: 1.25rem; margin: 1rem 0 0; }
@@ -140,46 +104,34 @@ footer p { margin: 0; color: var(--muted); max-width: var(--measure); }
   .apps li { grid-template-columns: 1fr; }
   .bar nav { gap: 0 1rem; flex-wrap: wrap; }
   .theme label { padding: 0 0.6rem; }
-  .teaser { grid-template-columns: 1fr; }
-  .teaser ol { columns: 1; }
 }
 
 .theme .sr { color: var(--muted); font-size: 0.85em; }
 @media (max-width: 44rem) { .theme .sr { display: none; } .theme label { padding: 0 0.5rem; } }
 
 /* ===== Effects: CSS only. Each is subtle, never shifts layout, and stops under prefers-reduced-motion. ===== */
-/* 1. Block cursor after the hero line: blinks four times, then rests. */
-.cursor { display: inline-block; width: 0.5em; height: 0.95em; margin-left: 0.2em; vertical-align: -0.1em; background: var(--muted); animation: blink 1.1s steps(1) 4; }
-@keyframes blink { 50% { opacity: 0; } }
-/* 2. Hero title shadow steps in on load, in three hard steps like a sprite. */
-.hero h1 { animation: shadow-in 0.45s steps(3) both 0.2s; }
-@keyframes shadow-in { from { text-shadow: 0 0 0 var(--shadow); } }
-/* 3. Photo: faint scanlines. */
-.shot { position: relative; display: block; }
-.shot::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 3px, rgb(0 0 0 / 0.06) 3px 4px); }
-/* 4. Links: a stepped tint wipes in behind the text on hover and focus; the text turns ink. */
+/* Links: a stepped tint wipes in behind the text on hover and focus; the text turns ink. */
 a { background: linear-gradient(var(--tint), var(--tint)) no-repeat left bottom / 0 100%; transition: background-size 0.24s steps(4); }
 a:hover, a:focus-visible { background-size: 100% 100%; color: var(--ink); }
 :root { --tint: #a33a241f; }
-/* 5. Article reading progress: a 4px bar driven by scroll position (scroll-driven animation; absent where unsupported). */
+/* Article reading progress: a 4px bar driven by scroll position (scroll-driven animation; absent where unsupported). */
 .progress { position: fixed; inset: 0 0 auto 0; height: 4px; background: var(--signal); transform-origin: 0 50%; transform: scaleX(0); z-index: 5; }
 @supports (animation-timeline: scroll()) { .progress { animation: grow linear both; animation-timeline: scroll(root); } }
 @keyframes grow { to { transform: scaleX(1); } }
-/* 6. Cross-page fade between pages of the site (view transitions; absent where unsupported). */
+/* Cross-page fade between pages of the site (view transitions; absent where unsupported). */
 @view-transition { navigation: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .progress { display: none; }
   @view-transition { navigation: none; }
 }
-@media (max-width: 44rem) { .hero .shot::after { right: 8px; } }
 
 /* Skip link, 404 and print. */
 .skip { position: absolute; left: var(--gutter); top: -4rem; background: var(--ink); color: var(--paper); padding: 0.5rem 0.875rem; }
 .skip:focus { top: 0.75rem; z-index: 6; }
 .notfound { padding-block: 18vh 10vh; }
 .notfound p { margin-top: 1rem; font-size: 1.3rem; color: var(--muted); }
-@media print { .shot, .skip, .cursor, .theme, .progress { display: none; } body { background: #fff; color: #000; } }
+@media print { .skip, .theme, .progress { display: none; } body { background: #fff; color: #000; } }
 
 /* About: the experience timeline under the intro. */
 .timeline { list-style: none; margin: 1.5rem 0 0; padding: 0; }

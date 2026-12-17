@@ -1,50 +1,22 @@
-// Builds dist/ from site/, articles/ and assets/photos/: copies static files, writes resized AVIF/WebP/JPEG
-// photos with all embedded metadata (camera, date, GPS) removed, and renders every page from templates/.
+// Builds dist/ from site/, articles/ and src/: copies static files, bundles the terrarium's script,
+// and renders every page from templates/.
 import { createHash } from "node:crypto";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { build as bundle } from "esbuild";
 import { Marked } from "marked";
-import sharp from "sharp";
 import YAML from "yaml";
 import { esc, minutes } from "./templates/partials.mjs";
-import { article, directory, home, howIBuild, writingIndex } from "./templates/pages.mjs";
+import { article, directory } from "./templates/pages.mjs";
+import { terrarium, VIEWS } from "./templates/terrarium.mjs";
 
-const WIDTHS = [480, 800, 1280];
-const PHOTOS = { bamboo: "assets/photos/bamboo.jpg" };
-const FORMATS = [
-  ["avif", (s) => s.avif({ quality: 50, effort: 4 })],
-  ["webp", (s) => s.webp({ quality: 74 })],
-  ["jpg", (s) => s.jpeg({ quality: 78, mozjpeg: true })],
-];
 const REQUIRED = ["title", "summary", "date", "source"];
 
 await rm("dist", { recursive: true, force: true });
 await rm("dist-directory", { recursive: true, force: true });
-await mkdir("dist/photos", { recursive: true });
 await cp("site", "dist", { recursive: true, filter: (src) => !src.endsWith(".yaml") });
 
-// Photos
-const built = {};
-for (const [name, src] of Object.entries(PHOTOS)) {
-  const meta = await sharp(src).metadata();
-  const widths = WIDTHS.filter((w) => w <= meta.width);
-  built[name] = { widths, ratio: meta.height / meta.width };
-  for (const w of widths) {
-    for (const [ext, encode] of FORMATS) {
-      // sharp drops EXIF, GPS and ICC metadata unless asked to keep it; rotate() bakes in orientation first.
-      await encode(sharp(src).rotate().resize({ width: w })).toFile(`dist/photos/${name}-${w}.${ext}`);
-    }
-  }
-}
-const srcset = (name, ext) => built[name].widths.map((w) => `/photos/${name}-${w}.${ext} ${w}w`).join(", ");
-function picture(name, sizes, alt) {
-  const { widths, ratio } = built[name];
-  const w = widths.at(-1);
-  return [
-    `<source type="image/avif" srcset="${srcset(name, "avif")}" sizes="${sizes}">`,
-    `<source type="image/webp" srcset="${srcset(name, "webp")}" sizes="${sizes}">`,
-    `<img src="/photos/${name}-${w}.jpg" srcset="${srcset(name, "jpg")}" sizes="${sizes}" width="${w}" height="${Math.round(w * ratio)}" alt="${esc(alt)}" loading="eager" fetchpriority="high">`,
-  ].join("\n    ");
-}
+// The terrarium's script: one file, so its address can carry a hash like the stylesheets do.
+await bundle({ entryPoints: ["src/terrarium/main.mjs"], bundle: true, minify: true, format: "esm", target: "es2022", outfile: "dist/terrarium.js" });
 
 // Articles: front matter is required, and every heading gets a stable id for the sections list.
 const slugify = (t) => t.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -94,9 +66,7 @@ const write = async (path, html) => {
   await mkdir(`dist${path}`, { recursive: true });
   await writeFile(`dist${path}index.html`, html);
 };
-await write("/", home({ articles, claims, hero: picture("bamboo", "(min-width: 44rem) 38vw, 100vw", "Doug in a rain jacket and backpack, seen in profile, looking up into a tall bamboo grove.") }));
-await write("/how-i-build/", howIBuild({ claims, bySlug }));
-await write("/writing/", writingIndex({ articles }));
+for (const [view, v] of Object.entries(VIEWS)) await write(v.path, terrarium({ view, articles, claims, bySlug }));
 for (const [i, a] of articles.entries()) {
   await write(`/writing/${a.slug}/`, article({ a, newer: articles[i - 1], older: articles[i + 1] }));
 }
@@ -130,12 +100,14 @@ ${entries}
 </feed>
 `);
 
-// The stylesheet's address carries a hash of its contents, so a cached copy is never stale.
-const cssHash = createHash("sha256").update(await readFile("site/styles.css")).digest("hex").slice(0, 10);
-const pages = ["dist/index.html", "dist/how-i-build/index.html", "dist/writing/index.html", "dist/404.html", ...articles.map((a) => `dist/writing/${a.slug}/index.html`), "dist-directory/index.html", "dist-directory/404.html"];
+// The address of each stylesheet and script carries a hash of its contents, so a cached copy is never stale.
+const pages = [...Object.values(VIEWS).map((v) => `dist${v.path}index.html`), "dist/404.html", ...articles.map((a) => `dist/writing/${a.slug}/index.html`), "dist-directory/index.html", "dist-directory/404.html"];
+const hashed = {};
+for (const file of ["styles.css", "terrarium.css", "terrarium.js"]) hashed[file] = createHash("sha256").update(await readFile(`dist/${file}`)).digest("hex").slice(0, 10);
 for (const p of pages) {
-  const text = await readFile(p, "utf8");
+  let text = await readFile(p, "utf8");
   if (!text.includes('href="/styles.css"')) throw new Error(`${p} does not link the stylesheet`);
-  await writeFile(p, text.replace('href="/styles.css"', `href="/styles.css?v=${cssHash}"`));
+  for (const [file, hash] of Object.entries(hashed)) text = text.replaceAll(`"/${file}"`, `"/${file}?v=${hash}"`);
+  await writeFile(p, text);
 }
 console.log(`built dist/ and dist-directory/: ${articles.length} articles, ${claims.length} claims, ${apps.length} apps, ${pages.length} pages`);

@@ -1,0 +1,153 @@
+// Starts the terrarium: sizes it to the window, runs the frame loop, and connects the pointer,
+// the theme and the panels to the scene.
+import { startle, updateCrab, updateFigure, updateKoi } from "./actors.mjs";
+import { updateFx } from "./fx.mjs";
+import { bindPanels } from "./panels.mjs";
+import { mosaic, render } from "./render.mjs";
+import { makeAssets, makeScene, pose } from "./scene.mjs";
+import { bindSpots } from "./spots.mjs";
+
+const stage = document.getElementById("stage");
+const cv = document.getElementById("world");
+const nav = document.getElementById("spots");
+const g = cv.getContext("2d");
+const scratch = document.createElement("canvas");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const noHover = matchMedia("(hover: none)");
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const A = makeAssets();
+let S, P;
+
+const spots = bindSpots(nav, (id) => { S.hover = id; });
+
+// Theme. The radios are the one switch (styles.css reads them); the lantern flips between the two looks.
+const themeButton = nav.querySelector('[data-spot="theme"]');
+const isDark = () => {
+  const choice = document.querySelector('input[name="theme"]:checked').value;
+  return choice === "dark" || (choice === "system" && systemDark.matches);
+};
+function syncTheme(snap) {
+  const dark = isDark();
+  S.nightTo = dark ? 1 : 0;
+  if (snap || still.matches) S.night = S.nightTo;
+  const next = dark ? "Switch to Kyoto" : "Switch to Tokyo";
+  themeButton.setAttribute("aria-label", next);
+  themeButton.querySelector(".tag").textContent = next;
+}
+themeButton.addEventListener("click", () => {
+  const radio = document.getElementById(isDark() ? "t-light" : "t-dark");
+  radio.checked = true;
+  radio.dispatchEvent(new Event("change", { bubbles: true }));
+});
+document.addEventListener("change", (e) => { if (e.target.name === "theme") syncTheme(false); });
+systemDark.addEventListener("change", () => syncTheme(false));
+
+function resize() {
+  const first = !S;
+  S = makeScene(innerWidth, innerHeight, A, S);
+  const { L } = S;
+  cv.width = L.W;
+  cv.height = L.H;
+  cv.style.width = `${L.W * L.scale}px`;
+  cv.style.height = `${L.H * L.scale}px`;
+  document.documentElement.style.setProperty("--px", `${L.scale}px`);
+  if (still.matches) S.intro = 1;
+  syncTheme(first);
+  frame(0);
+}
+
+function update(dt) {
+  S.time += dt;
+  updateFigure(S.actors.fig, S, dt);
+  updateCrab(S.actors.crab, S, dt);
+  for (const k of S.actors.koi) updateKoi(k, S, dt);
+  updateFx(S, dt);
+  // Every so often one of the clickable things glints, as a hint that it can be clicked.
+  S.hint -= dt;
+  if (S.hint <= 0 && !panels.isOpen()) {
+    S.hint = 3.5 + S.rand() * 3;
+    const ids = Object.keys(P).filter((id) => id !== S.hover);
+    const id = ids[Math.floor(S.rand() * ids.length)];
+    const p = P[id];
+    S.fx.sparkles.push({ x: p.x + Math.round(p.w * (0.3 + S.rand() * 0.4)), y: p.y + Math.round(Math.min(p.h, 30) * S.rand() * 0.5), life: 0.7 });
+    // A touch screen has no hover, so there the glint also shows the thing's name for a moment.
+    if (noHover.matches) {
+      const el = nav.querySelector(`[data-spot="${id}"]`);
+      el.classList.add("hint");
+      setTimeout(() => el.classList.remove("hint"), 1800);
+    }
+  }
+  S.nextRain = (S.nextRain ?? 50 + S.rand() * 60) - dt;
+  if (S.nextRain <= 0) { S.rain = 7; S.nextRain = 80 + S.rand() * 80; }
+}
+
+let nightClock = 0;
+function frame(dt) {
+  if (!still.matches) update(dt);
+  // Day and night change in six hard steps, not a smooth fade.
+  nightClock += dt;
+  if (S.night !== S.nightTo && nightClock > 0.07) {
+    nightClock = 0;
+    S.night = Math.round((S.night + Math.sign(S.nightTo - S.night) / 6) * 6) / 6;
+  }
+  P = pose(S);
+  render(g, S, P);
+  if (S.intro < 1) mosaic(g, S, scratch);
+  spots.update(P, S.L.scale);
+}
+
+// Pointer: the fireflies follow it; a click on the ground sends Doug there; a tap on the glass
+// startles the animals; the mister on the lid makes it rain.
+const toScene = (e) => ({ x: Math.floor(e.clientX / S.L.scale), y: Math.floor(e.clientY / S.L.scale) });
+stage.addEventListener("pointermove", (e) => { S.pointer = toScene(e); });
+stage.addEventListener("pointerleave", () => { S.pointer = null; });
+cv.addEventListener("pointerdown", (e) => {
+  if (panels.isOpen()) { panels.close(); return; }
+  const { x, y } = toScene(e);
+  const { inner, tank, gy, walkRange } = S.L;
+  if (x < tank.x || x >= tank.x + tank.w) return;
+  if (y < inner.y0) { S.rain = 9; return; }
+  if (y > gy - 24 && y < inner.y1) {
+    const fig = S.actors.fig;
+    fig.to = Math.min(walkRange[1], Math.max(walkRange[0], x));
+    fig.wave = 0;
+    return;
+  }
+  if (y < inner.y1) startle(S, x, y);
+});
+nav.querySelector('[data-spot="doug"]').addEventListener("click", () => {
+  const fig = S.actors.fig;
+  fig.to = null;
+  fig.wave = 1.6;
+  fig.rest = 3;
+});
+
+// The small pictures in the panel headers are the same sprites the scene uses.
+function drawIcons() {
+  for (const icon of document.querySelectorAll("canvas[data-icon]")) {
+    const src = icon.dataset.icon === "bamboo" ? S.bamboo : A[icon.dataset.icon];
+    if (!src) throw new Error(`no sprite named "${icon.dataset.icon}" for a panel icon`);
+    // Every icon sits in the same 24 by 16 slot; the grove shows only its crown.
+    const left = icon.dataset.icon === "bamboo" ? 16 : 0;
+    icon.width = 24;
+    icon.height = 16;
+    const w = Math.min(24, src.width - left), h = Math.min(16, src.height);
+    icon.getContext("2d").drawImage(src, left, 0, w, h, Math.floor((24 - w) / 2), 16 - h, w, h);
+  }
+}
+
+let panels = { isOpen: () => false };
+resize();
+drawIcons();
+panels = bindPanels({ nav, originOf: (id) => spots.rect(P[id], S.L.scale) });
+addEventListener("resize", resize);
+
+let before = performance.now();
+function tick(now) {
+  // The opening runs on the wall clock, so a slow first few frames cannot stretch it.
+  if (S.intro < 1) S.intro = Math.min(1, S.intro + (now - before) / 1100);
+  frame(Math.min(0.05, (now - before) / 1000));
+  before = now;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
