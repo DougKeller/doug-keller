@@ -85,6 +85,10 @@ export function staticLayer(S, level) {
     const m = map.getContext("2d");
     px(m, rgb(ambient), 0, 0, L.W, L.H);
     m.globalCompositeOperation = "lighter";
+    // A place's lights stay inside the glass: they must not light the room's wall.
+    m.beginPath();
+    m.rect(L.inner.x0, L.inner.y0, L.inner.x1 - L.inner.x0, L.inner.y1 - L.inner.y0);
+    m.clip();
     for (const r of made.bright ?? []) px(m, rgb(ambient.map((v) => 255 - v)), r.x, r.y, r.w, r.h);
     for (const l of made.lights ?? []) glow(m, l.x, l.y, l.r, l.colour, n);
     glow(m, L.burrowLamp.x, L.burrowLamp.y + 2, 9, ROOM.lampGlow, n);

@@ -97,7 +97,7 @@ function shelf(g, L, rand) {
 }
 
 // Deep soil is banded, with a few things buried in it.
-function strata(g, L, A, rand) {
+function strata(g, L, A, rand, rootsAt) {
   const { inner, pebbleTop } = L;
   const top = L.gy + 24;
   if (pebbleTop - top < 16) return;
@@ -113,9 +113,9 @@ function strata(g, L, A, rand) {
     g.drawImage(img, inner.x0 + 6 + Math.floor(rand() * (inner.x1 - inner.x0 - 20)), top + 6 + Math.floor(rand() * (pebbleTop - top - 18)));
   }
   g.globalAlpha = 1;
-  // Roots at the left, under whatever grows tallest.
-  for (const dx of [8, 17, 26, 34]) {
-    let x = L.inner.x0 + 4 + dx;
+  // Roots under whatever the place grows (the slot its leaves fall from), if anything.
+  for (const dx of rootsAt === undefined ? [] : [8, 17, 26, 34]) {
+    let x = rootsAt + dx;
     for (let y = L.gy + 6; y < Math.min(pebbleTop - 3, L.gy + 40 + dx); y++) {
       if (rand() < 0.3) x += rand() < 0.5 ? -1 : 1;
       px(g, PAL.d, x, y);
@@ -141,7 +141,7 @@ export function makeBackdrop(L, A, def, made) {
   made.back?.(g);
   g.restore();
   ground(g, L, rand, def.surface);
-  strata(g, L, A, rng(11));
+  strata(g, L, A, rng(11), L.at[def.fx?.leaves]);
   burrow(g, L);
   shelf(g, L, rand);
   tank(g, L);

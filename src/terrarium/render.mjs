@@ -69,7 +69,13 @@ export function render(g, S, P) {
 
   for (const id of ["about", "writing", "signin", "go1", "go2"]) thing(g, S, T, P[id]);
   if (L.pond) water(g, S, T);
+  // A place's moving scenery stays inside the glass.
+  g.save();
+  g.beginPath();
+  g.rect(L.inner.x0, L.inner.y0, L.inner.x1 - L.inner.x0, L.inner.y1 - L.inner.y0);
+  g.clip();
   S.made.draw?.(g, S, T);
+  g.restore();
   thing(g, S, T, P.doug);
   thing(g, S, T, P.build);
 

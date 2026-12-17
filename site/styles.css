@@ -100,7 +100,13 @@ footer p { margin: 0; color: var(--muted); max-width: var(--measure); }
 }
 
 .theme .sr { color: var(--muted); font-size: 0.85em; }
-@media (max-width: 44rem) { .theme .sr { display: none; } .theme label { padding: 0 0.5rem; } }
+/* Seven choices do not fit a phone in words: there only the chosen one shows its name (the rest keep theirs for screen readers). */
+@media (max-width: 44rem) {
+  .theme .sr { display: none; }
+  .theme label { padding: 0 0.5rem; }
+  .theme input:not(:checked) + label .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .theme .seg { flex-wrap: nowrap; }
+}
 
 /* ===== Effects: CSS only. Each is subtle, never shifts layout, and stops under prefers-reduced-motion. ===== */
 /* Links: a stepped tint wipes in behind the text on hover and focus; the text turns ink. */

@@ -19,7 +19,7 @@ await cp("site", "dist", { recursive: true, filter: (src) => !src.endsWith(".yam
 // Themes: the stylesheet gets one set of colours for each place, and every place in the terrarium
 // must have a theme (and the other way round).
 await writeFile("dist/styles.css", (await readFile("site/styles.css", "utf8")) + themeCss());
-const placeIds = (await readdir("src/terrarium/scenes")).filter((f) => f.endsWith(".mjs") && f !== "index.mjs").map((f) => f.replace(".mjs", "")).sort();
+const placeIds = (await readdir("src/terrarium/scenes")).filter((f) => f.endsWith(".mjs") && f !== "index.mjs" && !f.endsWith("-sprites.mjs")).map((f) => f.replace(".mjs", "")).sort();
 const themeIds = THEMES.map((t) => t.id).sort();
 for (const id of placeIds) if (!themeIds.includes(id)) throw new Error(`the place "${id}" has no theme in templates/themes.mjs`);
 

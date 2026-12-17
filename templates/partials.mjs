@@ -14,7 +14,7 @@ export const THEME_SCRIPT = `<script>const t=document.getElementById("t-"+localS
 
 export function themePicker() {
   const opt = (value, label, dot, note, checked = "") =>
-    `<input type="radio" name="theme" id="t-${value}" value="${value}"${checked}><label for="t-${value}"><span class="dot ${dot}" aria-hidden="true"></span>${label}${note ? ` <span class="sr">(${note})</span>` : ""}</label>`;
+    `<input type="radio" name="theme" id="t-${value}" value="${value}"${checked}><label for="t-${value}"><span class="dot ${dot}" aria-hidden="true"></span><span class="name">${label}</span>${note ? ` <span class="sr">(${note})</span>` : ""}</label>`;
   return `<fieldset class="theme"><legend class="label">Theme</legend><div class="seg">${opt("system", "Auto", "auto", "", " checked")}${THEMES.map((t) => opt(t.id, t.name, t.id, t.dark ? "dark" : "light")).join("")}</div></fieldset>`;
 }
 
