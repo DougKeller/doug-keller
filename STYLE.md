@@ -40,10 +40,12 @@ All text meets WCAG AA (4.5:1). The lowest pair is accent on panel at 4.79:1. A 
 
 ## Components
 
-- **Link:** accent text, 2px accent underline. On hover and focus a stepped tint wipes in behind it and the text turns ink. External links end in ↗.
+- **Link:** accent text, 2px accent underline. On hover and focus a stepped tint wipes in behind it and the text turns ink. External links end in ↗; the household's own addresses (`*.doug-keller.com`) do not.
 - **Article marker:** a small accent square before a link that opens an article.
 - **Claims ledger:** number, claim, why it holds, argued in. On phones: claim, reason, link stacked.
 - **Writing row:** date and reading time, then title and one-line summary.
+- **App row (directory):** the app's address, then its name and one-line summary. Same row as writing.
+- **Sign in / Sign out:** a plain link at the far end of the header; on phones it shares the first row with the logo.
 - **Claim box:** panel background, 8px accent left border, "The claim" label.
 - **Theme picker:** three radios (Auto, Kyoto, Tokyo) as one segmented control; the choice is bold with an accent underline. The only JavaScript on the site remembers it.
 - **Touch targets:** every link outside running text is at least 44px tall.

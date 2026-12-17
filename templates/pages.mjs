@@ -1,4 +1,4 @@
-// The four page kinds: home, How I build, the writing index and an article.
+// The page kinds: home, How I build, the writing index, an article, and the signed-in directory.
 import { esc, page } from "./partials.mjs";
 
 const articleLink = (a, cls = "tap art") => `<a class="${cls}" href="/writing/${a.slug}/">${esc(a.title)}</a>`;
@@ -86,4 +86,13 @@ ${a.html}
   </article>
 </main>`;
   return page({ title: a.title, description: a.summary, path: `/writing/${a.slug}/`, current: "Writing", body, bodyStart: '<div class="progress" aria-hidden="true"></div>\n' });
+}
+
+// The landing page after sign-in: one row per app behind the gate. Built into its own folder.
+export function directory({ apps }) {
+  const row = (a) =>
+    `<li><span class="when">${esc(a.host)}</span><div><a class="tap" href="https://${esc(a.host)}/">${esc(a.name)}</a><p>${esc(a.summary)}</p></div></li>`;
+  const body = `<main id="main" class="wrap"><div class="page-intro"><h1>Directory</h1><p>The household's apps. You are signed in, so each one opens without asking again.</p></div>
+<section class="sec" aria-label="Apps"><ul class="posts apps">${apps.map(row).join("\n")}</ul></section></main>`;
+  return page({ title: "Directory", description: "The household's apps, behind the sign-in.", path: "/", body, directory: true });
 }
