@@ -3,7 +3,7 @@
 import { outline } from "./bake.mjs";
 import { drawFx, drawGlow } from "./fx.mjs";
 import { flyGlows, levelOf, shade, staticLayer, tinted, tints } from "./light.mjs";
-import { PAL, ROOM } from "./palette.mjs";
+import { PAL } from "./palette.mjs";
 
 const rings = new WeakMap();
 const ring = (img) => rings.get(img) ?? (rings.set(img, outline(img)), rings.get(img));
@@ -35,27 +35,43 @@ function water(g, S, T) {
   }
 }
 
-function lit(g, S, P) {
-  for (const f of S.A.fires.lantern) px(g, PAL.y, P.theme.x + f.x, P.theme.y + f.y);
-  px(g, PAL.h, P.theme.x + 4 + (Math.floor(S.time * 6) % 3), P.theme.y + 6);
-  px(g, PAL.y, S.L.burrowLamp.x - 1, S.L.burrowLamp.y - 1, 3, 3);
-  px(g, PAL.h, S.L.burrowLamp.x, S.L.burrowLamp.y);
-  for (const f of S.A.fires.house) px(g, f.y % 2 ? ROOM.neon : "#f79ab5", P.signin.x + f.x, P.signin.y + f.y);
+// A thing is drawn in the light it stands in: "ambient" (the default), "moon", "lamp", or
+// "none" for something that glows by itself.
+function thing(g, S, T, p) {
+  if (!p.img) return;
+  const img = p.tint === "none" ? p.img : tinted(p.img, T[p.tint ?? "ambient"]);
+  if (p.sway) sway(g, img, p.x, p.y, S.time, p.sway);
+  else g.drawImage(img, p.x, p.y);
+}
+
+// The thing being pointed at gets a white ring, as in an old adventure game. A thing with no
+// picture of its own (a window), or with a larger click area (the burrow), gets a frame instead.
+function pointed(g, S, on, still) {
+  const box = on.hit ?? (on.img ? null : on);
+  if (box) {
+    const { x, y, w, h } = box;
+    px(g, PAL.k, x - 2, y - 2, w + 4, h + 4);
+    px(g, PAL.h, x - 1, y - 1, w + 2, h + 2);
+    g.drawImage(still, x, y, w, h, x, y, w, h);
+    if (on.img) g.drawImage(on.img, on.x, on.y);
+  } else if (on.sway) sway(g, ring(on.img), on.x - 2, on.y - 2, S.time, on.sway);
+  else g.drawImage(ring(on.img), on.x - 2, on.y - 2);
 }
 
 export function render(g, S, P) {
   const { L } = S;
   const level = levelOf(S), T = tints(level);
   const dark = S.night >= 0.5;
+  const still = staticLayer(S, level);
   g.globalCompositeOperation = "source-over";
   g.globalAlpha = 1;
-  g.drawImage(staticLayer(S, P, level), 0, 0);
+  g.drawImage(still, 0, 0);
 
-  sway(g, tinted(P.about.img, T.moon), P.about.x, P.about.y, S.time, P.about.sway);
-  g.drawImage(tinted(P.writing.img, T.moon), P.writing.x, P.writing.y);
-  water(g, S, T);
-  g.drawImage(tinted(P.doug.img, T.ambient), P.doug.x, P.doug.y);
-  g.drawImage(tinted(P.build.img, T.lamp), P.build.x, P.build.y);
+  for (const id of ["about", "writing", "signin", "go1", "go2"]) thing(g, S, T, P[id]);
+  if (L.pond) water(g, S, T);
+  S.made.draw?.(g, S, T);
+  thing(g, S, T, P.doug);
+  thing(g, S, T, P.build);
 
   g.save();
   g.beginPath();
@@ -64,38 +80,21 @@ export function render(g, S, P) {
   drawFx(g, S);
   g.restore();
 
-  if (level > 0) flyGlows(g, S, T.n);
-  if (dark) lit(g, S, P);
-  // Sunlight from the window, by day only.
-  if (!dark) {
-    g.globalAlpha = 0.1;
-    g.drawImage(S.shaft, 0, 0);
-    g.globalAlpha = 1;
+  if (level > 0 && S.fx.flies.length) flyGlows(g, S, T.n);
+  if (dark) {
+    px(g, PAL.y, L.burrowLamp.x - 1, L.burrowLamp.y - 1, 3, 3);
+    px(g, PAL.h, L.burrowLamp.x, L.burrowLamp.y);
+    S.made.lit?.(g, S, P);
   }
-
-  // The thing being pointed at gets a white ring, as in an old adventure game.
-  const on = P[S.hover];
-  if (on?.hit) {
-    // The whole burrow can be clicked, so the ring goes round the burrow.
-    const { x, y, w, h } = on.hit;
-    g.fillStyle = PAL.k;
-    g.fillRect(x - 2, y - 2, w + 4, h + 4);
-    g.fillStyle = PAL.h;
-    g.fillRect(x - 1, y - 1, w + 2, h + 2);
-    g.drawImage(dark ? S.backNight : S.backDay, x, y, w, h, x, y, w, h);
-    g.drawImage(on.img, on.x, on.y);
-  } else if (on) {
-    if (on.sway) sway(g, ring(on.img), on.x - 2, on.y - 2, S.time, on.sway);
-    else g.drawImage(ring(on.img), on.x - 2, on.y - 2);
-  }
+  if (P[S.hover]) pointed(g, S, P[S.hover], still);
   drawGlow(g, S);
   g.drawImage(S.glass, 0, 0);
 }
 
-// The opening: the scene resolves out of big blocks, the way an old console drew in a picture.
+// The picture resolves out of big blocks on arrival, and breaks back into them on leaving.
 const BLOCKS = [32, 20, 12, 8, 5, 3, 2];
-export function mosaic(g, S, scratch) {
-  const block = BLOCKS[Math.floor(S.intro * BLOCKS.length)];
+export function mosaic(g, S, scratch, amount) {
+  const block = BLOCKS[Math.floor(amount * BLOCKS.length)];
   if (!block) return;
   const w = Math.ceil(S.L.W / block), h = Math.ceil(S.L.H / block);
   scratch.width = w;

@@ -1,11 +1,12 @@
 // Starts the terrarium: sizes it to the window, runs the frame loop, and connects the pointer,
-// the theme and the panels to the scene.
+// travel between places and the panels to the scene.
 import { startle, updateCrab, updateFigure, updateKoi } from "./actors.mjs";
 import { updateFx } from "./fx.mjs";
 import { layout } from "./layout.mjs";
 import { bindPanels } from "./panels.mjs";
 import { mosaic, render } from "./render.mjs";
 import { makeAssets, makeScene, pose } from "./scene.mjs";
+import { NAMES, PLACES, placeById } from "./scenes/index.mjs";
 import { bindSpots } from "./spots.mjs";
 
 const stage = document.getElementById("stage");
@@ -16,49 +17,66 @@ const scratch = document.createElement("canvas");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const noHover = matchMedia("(hover: none)");
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const A = makeAssets();
+const A = makeAssets(PLACES);
 let S, P;
 
 const spots = bindSpots(nav, (id) => { S.hover = id; });
 
-// Theme. The radios are the one switch (styles.css reads them); the lantern flips between the two looks.
-const themeButton = nav.querySelector('[data-spot="theme"]');
-const isDark = () => {
+// The place is the theme. The radios are the one record of it (styles.css reads them for the
+// colours of the panels and pages); with none chosen, day starts in Kyoto and night in Tokyo.
+const chosenPlace = () => {
   const choice = document.querySelector('input[name="theme"]:checked').value;
-  return choice === "dark" || (choice === "system" && systemDark.matches);
+  return choice === "system" ? (systemDark.matches ? "tokyo" : "kyoto") : choice;
 };
-function syncTheme(snap) {
-  const dark = isDark();
-  S.nightTo = dark ? 1 : 0;
-  if (snap || still.matches) S.night = S.nightTo;
-  const next = dark ? "Switch to Kyoto" : "Switch to Tokyo";
-  themeButton.setAttribute("aria-label", next);
-  themeButton.querySelector(".tag").textContent = next;
-}
-themeButton.addEventListener("click", () => {
-  const radio = document.getElementById(isDark() ? "t-light" : "t-dark");
-  radio.checked = true;
-  radio.dispatchEvent(new Event("change", { bubbles: true }));
-});
-document.addEventListener("change", (e) => { if (e.target.name === "theme") syncTheme(false); });
-systemDark.addEventListener("change", () => syncTheme(false));
 
-function resize() {
-  const first = !S;
-  // A phone's address bar sliding away fires resize without changing the scene's size: skip those.
-  const next = layout(innerWidth, innerHeight);
-  if (S && next.W === S.L.W && next.H === S.L.H && next.scale === S.L.scale) return;
-  S = makeScene(innerWidth, innerHeight, A, S);
+// Builds the scene for a place at the window's size. `arrive` plays the opening.
+function build(def, arrive) {
+  S = makeScene(innerWidth, innerHeight, A, def, S);
   const { L } = S;
   cv.width = L.W;
   cv.height = L.H;
   cv.style.width = `${L.W * L.scale}px`;
   cv.style.height = `${L.H * L.scale}px`;
+  cv.style.transform = "";
   document.documentElement.style.setProperty("--px", `${L.scale}px`);
-  if (still.matches) S.intro = 1;
-  syncTheme(first);
+  S.intro = arrive && !still.matches ? 0 : 1;
+  if (still.matches) S.night = S.nightTo;
+  // The two ways out are named for where they lead.
+  const things = S.made.things(S);
+  for (const id of ["go1", "go2"]) {
+    const el = nav.querySelector(`[data-spot="${id}"]`);
+    const name = NAMES[things[id].to];
+    if (!name) throw new Error(`${def.id}: "${id}" leads to an unknown place "${things[id].to}"`);
+    el.setAttribute("aria-label", `Go to ${name}`);
+    el.querySelector(".tag").textContent = name;
+  }
   frame(0);
+  drawIcons();
 }
+
+function resize() {
+  // A phone's address bar sliding away fires resize without changing the scene's size: skip those.
+  const next = layout(innerWidth, innerHeight, S.def.slots);
+  if (next.W !== S.L.W || next.H !== S.L.H || next.scale !== S.L.scale) build(S.def, false);
+}
+
+// Leaving: the picture closes in on the way out and breaks into blocks; then the place changes.
+function travel(to, spot) {
+  if (S.leaving) return;
+  const from = P[spot];
+  cv.style.transformOrigin = `${(from.x + from.w / 2) * S.L.scale}px ${(from.y + from.h / 2) * S.L.scale}px`;
+  S.leaving = { to, t: still.matches ? 1 : 0 };
+}
+function arrive(to) {
+  const radio = document.getElementById(`t-${to}`);
+  if (!radio) throw new Error(`no theme choice for the place "${to}"`);
+  radio.checked = true;
+  radio.dispatchEvent(new Event("change", { bubbles: true }));
+}
+for (const id of ["go1", "go2"]) nav.querySelector(`[data-spot="${id}"]`).addEventListener("click", () => travel(P[id].to, id));
+const syncPlace = () => { if (chosenPlace() !== S.def.id) build(placeById(chosenPlace()), true); };
+document.addEventListener("change", (e) => { if (e.target.name === "theme") syncPlace(); });
+systemDark.addEventListener("change", syncPlace);
 
 function update(dt) {
   S.time += dt;
@@ -66,6 +84,7 @@ function update(dt) {
   updateCrab(S.actors.crab, S, dt);
   for (const k of S.actors.koi) updateKoi(k, S, dt);
   updateFx(S, dt);
+  S.made.update?.(S, dt);
   // Every so often one of the clickable things glints, as a hint that it can be clicked.
   S.hint -= dt;
   if (S.hint <= 0 && !panels.isOpen() && !S.hover) {
@@ -96,7 +115,8 @@ function frame(dt) {
   }
   P = pose(S);
   render(g, S, P);
-  if (S.intro < 1) mosaic(g, S, scratch);
+  if (S.leaving) mosaic(g, S, scratch, 1 - S.leaving.t);
+  else if (S.intro < 1) mosaic(g, S, scratch, S.intro);
   spots.update(P, S.L.scale);
 }
 
@@ -126,23 +146,20 @@ nav.querySelector('[data-spot="doug"]').addEventListener("click", () => {
   fig.rest = 3;
 });
 
-// The small pictures in the panel headers are the same sprites the scene uses.
+// The small pictures in the panel headers are this place's own things: the crown of whatever
+// stands for experience, the crab, and whatever stands for writing.
 function drawIcons() {
   for (const icon of document.querySelectorAll("canvas[data-icon]")) {
-    const src = icon.dataset.icon === "bamboo" ? S.bamboo : A[icon.dataset.icon];
-    if (!src) throw new Error(`no sprite named "${icon.dataset.icon}" for a panel icon`);
-    // Every icon sits in the same 24 by 16 slot; the grove shows only its crown.
-    const left = icon.dataset.icon === "bamboo" ? 16 : 0;
+    const src = P[icon.dataset.icon].img;
+    const w = Math.min(24, src.width), h = Math.min(16, src.height);
     icon.width = 24;
     icon.height = 16;
-    const w = Math.min(24, src.width - left), h = Math.min(16, src.height);
-    icon.getContext("2d").drawImage(src, left, 0, w, h, Math.floor((24 - w) / 2), 16 - h, w, h);
+    icon.getContext("2d").drawImage(src, Math.floor((src.width - w) / 2), 0, w, h, Math.floor((24 - w) / 2), 16 - h, w, h);
   }
 }
 
 let panels = { isOpen: () => false };
-resize();
-drawIcons();
+build(placeById(chosenPlace()), true);
 panels = bindPanels({ nav, originOf: (id) => spots.rect(P[id], S.L.scale) });
 addEventListener("resize", resize);
 
@@ -150,6 +167,12 @@ let before = performance.now();
 function tick(now) {
   // The opening runs on the wall clock, so a slow first few frames cannot stretch it.
   if (S.intro < 1) S.intro = Math.min(1, S.intro + (now - before) / 1100);
+  if (S.leaving) {
+    S.leaving.t = Math.min(1, S.leaving.t + (now - before) / 450);
+    // Closing in on the way out, in five hard steps.
+    cv.style.transform = `scale(${1 + Math.floor(S.leaving.t * 5) * 0.12})`;
+    if (S.leaving.t >= 1) arrive(S.leaving.to);
+  }
   frame(Math.min(0.05, (now - before) / 1000));
   before = now;
   requestAnimationFrame(tick);

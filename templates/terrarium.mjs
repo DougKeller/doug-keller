@@ -9,8 +9,10 @@ const SPOTS = [
   { id: "about", label: "Experience", href: "/about/" },
   { id: "build", label: "How I build", href: "/how-i-build/" },
   { id: "writing", label: "Writing", href: "/writing/" },
-  { id: "theme", label: "Switch to Tokyo" },
   { id: "signin", label: "Sign in", href: `${DIRECTORY}/` },
+  // The two ways out of a place. The script names each for where it leads.
+  { id: "go1", label: "Travel" },
+  { id: "go2", label: "Travel" },
 ];
 
 export const VIEWS = {
@@ -50,11 +52,11 @@ ${head({ ...v, extra: `  <link rel="stylesheet" href="/terrarium.css">\n  <scrip
 </div>
 <main id="main">
 <h1 class="sr-only">Doug Keller</h1>
-${sheet("writing", "rockBook", open, `  <p class="lede">Essays on engineering with AI agents: checks, proof, and how teams change. Newest first. Also as a <a href="/feed.xml">feed</a>.</p>
+${sheet("writing", "writing", open, `  <p class="lede">Essays on engineering with AI agents: checks, proof, and how teams change. Newest first. Also as a <a href="/feed.xml">feed</a>.</p>
   <ul class="posts">${posts}</ul>`)}
-${sheet("build", "crabA", open, `  <p class="lede">The rules I review against, in my own work and in the agents I run. Each links to the article that makes the case for it.</p>
+${sheet("build", "build", open, `  <p class="lede">The rules I review against, in my own work and in the agents I run. Each links to the article that makes the case for it.</p>
   <ol class="claims">${rules}</ol>`)}
-${sheet("about", "bamboo", open, `  <p class="lede">I design the platforms AI agents run on, and the checks that prove whether they work.</p>
+${sheet("about", "about", open, `  <p class="lede">I design the platforms AI agents run on, and the checks that prove whether they work.</p>
   <p>I started as a full-stack engineer and team lead, mostly in Ruby on Rails and Angular, and I still like owning a problem from the database to the pixel.</p>
   <p>Today I lead architecture for an AI agent platform and software factory. I reach for Rust first, keep services small, and would rather measure something than argue about it.</p>
   <ol class="timeline">

@@ -3,11 +3,11 @@ const pick = (rand, [lo, hi]) => lo + rand() * (hi - lo);
 
 export function makeActors(L, rand) {
   const { pond } = L;
-  const koi = [0, 1].map((i) => ({
+  const koi = pond ? [0, 1].map((i) => ({
     x: pick(rand, [pond.x0 + 6, pond.x1 - 12]), y: 2 + i * 2, dir: i ? -1 : 1, speed: 5 + i * 2, white: i === 1, dart: 0, t: rand() * 9,
-  }));
+  })) : [];
   return {
-    fig: { x: (L.pond.x0 + L.pond.x1) / 2, to: null, dir: 1, step: 0, wave: 0, rest: 2, look: 0 },
+    fig: { x: (L.gaps[0][0] + L.gaps[0][1]) / 2, to: null, dir: 1, step: 0, wave: 0, rest: 2, look: 0 },
     crab: { x: (L.crabRange[0] + L.crabRange[1]) / 2, to: null, step: 0, rest: 1, duck: 0 },
     koi,
   };

@@ -1,4 +1,6 @@
 // Shared page parts. Every page is built from these, so the header, theme picker and footer have one source.
+import { THEMES } from "./themes.mjs";
+
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const NAV = [["/", "Home"], ["/how-i-build/", "How I build"], ["/writing/", "Writing"], ["/about/", "Experience"]];
@@ -7,13 +9,13 @@ const NAV = [["/", "Home"], ["/how-i-build/", "How I build"], ["/writing/", "Wri
 export const SITE = "https://doug-keller.com";
 export const DIRECTORY = "https://directory.doug-keller.com";
 
-// The only script on the site: it restores and remembers the visitor's theme choice.
-export const THEME_SCRIPT = `<script>const t=localStorage.getItem("theme");if(t)document.getElementById("t-"+t).checked=true;document.addEventListener("change",e=>{if(e.target.name==="theme")localStorage.setItem("theme",e.target.value)});</script>`;
+// The one script every page carries: it restores and remembers the visitor's theme choice.
+export const THEME_SCRIPT = `<script>const t=document.getElementById("t-"+localStorage.getItem("theme"));if(t)t.checked=true;document.addEventListener("change",e=>{if(e.target.name==="theme")localStorage.setItem("theme",e.target.value)});</script>`;
 
 export function themePicker() {
   const opt = (value, label, dot, note, checked = "") =>
     `<input type="radio" name="theme" id="t-${value}" value="${value}"${checked}><label for="t-${value}"><span class="dot ${dot}" aria-hidden="true"></span>${label}${note ? ` <span class="sr">(${note})</span>` : ""}</label>`;
-  return `<fieldset class="theme"><legend class="label">Theme</legend><div class="seg">${opt("system", "Auto", "auto", "", " checked")}${opt("light", "Kyoto", "kyoto", "light")}${opt("dark", "Tokyo", "tokyo", "dark")}</div></fieldset>`;
+  return `<fieldset class="theme"><legend class="label">Theme</legend><div class="seg">${opt("system", "Auto", "auto", "", " checked")}${THEMES.map((t) => opt(t.id, t.name, t.id, t.dark ? "dark" : "light")).join("")}</div></fieldset>`;
 }
 
 // The <head> every page shares. `extra` is for a page's own stylesheet or script.

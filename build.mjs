@@ -8,12 +8,20 @@ import YAML from "yaml";
 import { esc, minutes } from "./templates/partials.mjs";
 import { article, directory } from "./templates/pages.mjs";
 import { terrarium, VIEWS } from "./templates/terrarium.mjs";
+import { themeCss, THEMES } from "./templates/themes.mjs";
 
 const REQUIRED = ["title", "summary", "date", "source"];
 
 await rm("dist", { recursive: true, force: true });
 await rm("dist-directory", { recursive: true, force: true });
 await cp("site", "dist", { recursive: true, filter: (src) => !src.endsWith(".yaml") });
+
+// Themes: the stylesheet gets one set of colours for each place, and every place in the terrarium
+// must have a theme (and the other way round).
+await writeFile("dist/styles.css", (await readFile("site/styles.css", "utf8")) + themeCss());
+const placeIds = (await readdir("src/terrarium/scenes")).filter((f) => f.endsWith(".mjs") && f !== "index.mjs").map((f) => f.replace(".mjs", "")).sort();
+const themeIds = THEMES.map((t) => t.id).sort();
+for (const id of placeIds) if (!themeIds.includes(id)) throw new Error(`the place "${id}" has no theme in templates/themes.mjs`);
 
 // The terrarium's script: one file, so its address can carry a hash like the stylesheets do.
 await bundle({ entryPoints: ["src/terrarium/main.mjs"], bundle: true, minify: true, format: "esm", target: "es2022", outfile: "dist/terrarium.js" });
@@ -76,6 +84,7 @@ for (const [i, a] of articles.entries()) {
 const apps = YAML.parse(await readFile("site/apps.yaml", "utf8"));
 for (const a of apps) for (const key of ["name", "host", "summary"]) if (!a[key]) throw new Error(`apps.yaml: an app is missing "${key}"`);
 await cp("site", "dist-directory", { recursive: true, filter: (src) => !src.endsWith(".yaml") && !src.endsWith("robots.txt") });
+await writeFile("dist-directory/styles.css", await readFile("dist/styles.css"));
 await writeFile("dist-directory/index.html", directory({ apps }));
 
 // Atom feed

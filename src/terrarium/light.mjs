@@ -18,6 +18,7 @@ export function tints(level) {
   return {
     n, ambient,
     moon: ambient.map((c, i) => c + ROOM.moonGlow[i] * 3 * n),
+    neon: ambient.map((c, i) => c + ROOM.neonGlow[i] * 2 * n),
     lamp: ambient.map((c, i) => c + ROOM.lampGlow[i] * 2 * n),
   };
 }
@@ -67,29 +68,25 @@ export function shade(hex, colour) {
   return out;
 }
 
-// Everything that stays put (room, tank, ground, plants, house, lantern, bridge), lit for one night level.
-export function staticLayer(S, P, level) {
+// Everything that stays put (room, tank, ground, the place's scenery and still things), lit for
+// one night level. The place gives its lamps as `lights` and anything that must keep its own
+// colours in the dark (a window, a screen) as `bright` rectangles.
+export function staticLayer(S, level) {
   if (S.statics[level]) return S.statics[level];
-  const { L } = S;
+  const { L, made } = S;
   const { n, ambient } = tints(level);
   const c = canvas(L.W, L.H);
   const g = c.getContext("2d");
-  g.drawImage(level >= STEPS / 2 ? S.backNight : S.backDay, 0, 0);
-  for (const d of S.decor) g.drawImage(d.img, d.x, d.y);
-  for (const id of ["signin", "theme"]) g.drawImage(P[id].img, P[id].x, P[id].y);
-  g.drawImage(S.bridge.img, S.bridge.x, S.bridge.y);
+  g.drawImage(S.back, 0, 0);
+  for (const d of [...S.decor, ...(made.statics ?? [])]) g.drawImage(d.img, d.x, d.y);
+  if (S.bridge) g.drawImage(S.bridge.img, S.bridge.x, S.bridge.y);
   if (level > 0) {
     const map = canvas(L.W, L.H);
     const m = map.getContext("2d");
     px(m, rgb(ambient), 0, 0, L.W, L.H);
     m.globalCompositeOperation = "lighter";
-    // The window keeps its own colours.
-    px(m, rgb(ambient.map((v) => 255 - v)), L.win.x, L.win.y, L.win.w, L.win.h);
-    glow(m, P.theme.x + 5, P.theme.y + 6, 16, ROOM.lampGlow, n);
-    glow(m, P.signin.x + 8, P.signin.y + 13, 10, ROOM.neonGlow, n);
-    // Moonlight on the things that open a panel, so they are the easiest to find in the dark.
-    glow(m, P.writing.x + 12, P.writing.y + 4, 17, ROOM.moonGlow, n);
-    glow(m, P.about.x + 22, L.gy - Math.min(46, L.bambooH * 0.5), 34, ROOM.moonGlow, n);
+    for (const r of made.bright ?? []) px(m, rgb(ambient.map((v) => 255 - v)), r.x, r.y, r.w, r.h);
+    for (const l of made.lights ?? []) glow(m, l.x, l.y, l.r, l.colour, n);
     glow(m, L.burrowLamp.x, L.burrowLamp.y + 2, 9, ROOM.lampGlow, n);
     g.globalCompositeOperation = "multiply";
     g.drawImage(map, 0, 0);

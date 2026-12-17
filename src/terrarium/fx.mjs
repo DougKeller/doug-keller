@@ -12,7 +12,7 @@ export function seedFx(S) {
   for (const list of Object.values(fx)) list.length = 0;
   const w = inner.x1 - inner.x0, h = gy - inner.y0;
   for (let i = 0; i < Math.round(w / 9); i++) fx.motes.push({ x: inner.x0 + S.rand() * w, y: inner.y0 + S.rand() * h, t: S.rand() * 9 });
-  for (let i = 0; i < Math.round(w / 14) + 3; i++) {
+  for (let i = 0; S.def.fx?.flies && i < Math.round(w / 14) + 3; i++) {
     fx.flies.push({ x: inner.x0 + S.rand() * w, y: inner.y0 + h * (0.35 + S.rand() * 0.6), vx: 0, vy: 0, t: S.rand() * 9 });
   }
 }
@@ -20,9 +20,12 @@ export function seedFx(S) {
 export function updateFx(S, dt) {
   const { L, fx, rand } = S;
   const { inner, gy, pond } = L;
-  const floorAt = (x) => (x >= pond.x0 && x < pond.x1 ? pond.surface : L.ground(Math.round(x)));
+  const inWater = (x) => pond !== null && x >= pond.x0 && x < pond.x1;
+  const floorAt = (x) => (inWater(x) ? pond.surface : L.ground(Math.round(x)));
+  // Leaves fall from the slot the place names (its tallest plant), if it names one.
+  const tree = S.def.fx?.leaves;
 
-  if (rand() < dt * 0.35) fx.leaves.push({ x: L.at.bamboo + 4 + rand() * 34, y: inner.y0 + 8 + rand() * L.bambooH * 0.4, t: rand() * 6, land: 0 });
+  if (tree && rand() < dt * 0.35) fx.leaves.push({ x: L.at[tree] + 4 + rand() * (L.w[tree] - 6), y: inner.y0 + 8 + rand() * L.tallH * 0.4, t: rand() * 6, land: 0 });
   for (const p of fx.leaves) {
     if (p.land > 0) { p.land += dt; continue; }
     p.t += dt;
@@ -68,7 +71,7 @@ export function updateFx(S, dt) {
     p.y += 120 * dt;
     if (p.y >= floorAt(p.x)) {
       p.dead = true;
-      if (p.x >= pond.x0 && p.x < pond.x1) fx.ripples.push({ x: p.x, y: pond.surface, r: 0, max: 3, water: true });
+      if (inWater(p.x)) fx.ripples.push({ x: p.x, y: pond.surface, r: 0, max: 3, water: true });
       else fx.splashes.push({ x: p.x, y: floorAt(p.x) - 1, life: 0.18 });
     }
   }
