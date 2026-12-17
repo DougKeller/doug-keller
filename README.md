@@ -4,21 +4,31 @@ The home page is a pixel terrarium: a glass tank drawn on a canvas, with no word
 something. The things in it are the navigation. Everything else is plain HTML and CSS, and there are no
 third-party requests.
 
-| In the tank | Opens |
-| --- | --- |
-| The bamboo grove (four stalks, one per place on the timeline) | Experience, at `/about/` |
-| The crab in its burrow | How I build, at `/how-i-build/` |
-| The notebook on the rock | Writing, at `/writing/` |
-| The stone lantern | Switches between Kyoto (day) and Tokyo (night) |
-| The house | Sign in, to the directory |
-| The figure | Waves. Click the ground and he walks there |
+The tank holds one of six places from a trip through Japan, each drawn from that place's mood board
+in Photo Moments. Every place has the same seven things to click, in its own form:
 
-Also: a tap on the glass startles the koi and the crab, the brass mister on the lid makes it rain, and
-fireflies follow the pointer at night.
+| Role | Opens | Kyoto | Tokyo | Kanazawa | Hakone | Nara | Osaka |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Something tall in four parts | Experience, at `/about/` | Bamboo grove | Pagoda | Utility pole | Ropeway pylon | Pagoda | Billboard building |
+| Paper or print | Writing, at `/writing/` | Notebook on a rock | Print kiosk | Bookshop | Timetable board | Prayer plaques | Menu wall |
+| A door | Sign in, to the directory | House | Izakaya | Teahouse | Station | Temple gate | Shopfront |
+| A way out | Another place | Window: Tokyo | Station: Hakone | Print: Tokyo | Gondola: Kanazawa | Train: Osaka | Print: Nara |
+| A second way out | Another place | Torii: Nara | Alley: Osaka | Alley: Kyoto | Painting: Kyoto | Torii: Kyoto | Arcade: Tokyo |
+| The crab in its burrow | How I build, at `/how-i-build/` | | | | | | |
+| The figure | Waves. Click the ground and he walks there | | | | | | |
 
-- `src/terrarium/` is the scene. `sprites.mjs` holds the pixel art as text, `palette.mjs` its colours,
-  `layout.mjs` fits it to the window, `render.mjs` paints a frame, `panels.mjs` opens the panels and
-  keeps the address in step. The build bundles it into one file with esbuild.
+The place is also the theme: travelling changes the colours of the panels and the article pages, and
+the choice is remembered. With no choice made, the tank shows Kyoto by day and Tokyo by night.
+
+Also: a tap on the glass startles the crab (and the koi, where there is a pond), and the brass mister on
+the lid makes it rain.
+
+- `src/terrarium/` is the scene. `scenes/` holds one file for each place (`scenes/README.md` says what a
+  place must export); `sprites.mjs` holds the shared pixel art as text, `palette.mjs` its colours,
+  `layout.mjs` fits a place to the window, `render.mjs` paints a frame, `light.mjs` does night,
+  `panels.mjs` opens the panels and keeps the address in step. The build bundles it into one file with esbuild.
+- `templates/themes.mjs` holds each place's colours. The build writes them into the stylesheet, and
+  fails if any text pair is below 4.5:1 or a place has no theme.
 - `templates/terrarium.mjs` renders the page. It is served at `/`, `/writing/`, `/how-i-build/` and
   `/about/`: the same scene with a different panel open, so a refresh or a shared link lands on the
   same view. The panels are ordinary HTML, so with scripts off the page is a plain document.

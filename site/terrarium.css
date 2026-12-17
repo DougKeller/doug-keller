@@ -18,7 +18,7 @@
   padding: 0.4rem 0.65rem; background: var(--paper); color: var(--ink); border: var(--px) solid var(--ink); box-shadow: var(--px) var(--px) 0 var(--signal);
   font-family: var(--pixel); font-size: 1.25rem; font-weight: 500; line-height: 1; font-variant-ligatures: none; }
 .spot:hover .tag, .spot:focus-visible .tag { visibility: visible; animation: tag-in 0.12s steps(2); }
-.spot[data-tag="inside"] .tag { bottom: auto; top: calc(3 * var(--px)); }
+.spot[data-tag="inside"] .tag { bottom: auto; top: calc(var(--tag-top, 0px) + 3 * var(--px)); }
 .spot[data-tag="below"] .tag { bottom: auto; top: calc(100% + 3 * var(--px)); }
 .spot[data-side="left"] .tag { left: 0; translate: 0 0; }
 .spot[data-side="right"] .tag { left: auto; right: 0; translate: 0 0; }

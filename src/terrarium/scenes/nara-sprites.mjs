@@ -11,7 +11,8 @@ export const palette = {
 
 const swap = (rows, from, to) => rows.map((row) => row.split(from).join(to));
 
-// The great gate: tiled roof, painted beam, two red pillars and a studded double door.
+// The great gate: tiled roof, painted beam, weathered wood pillars and the shared door mark:
+// vermilion leaves with one brass knob.
 const gate = [
   "kk.........................kk",
   "kukkkkkkkkkkkkkkkkkkkkkkkkkuk",
@@ -20,48 +21,40 @@ const gate = [
   "..kkkkkkkkkkkkkkkkkkkkkkkkk..",
   "...kBcaBcaBcaBcaBcaBcaBcBk...",
   "...kRRRRRRRRRRRRRRRRRRRRRk...",
-  "...krrRkkkkkkkkkkkkkkkrrRk...",
-  "...krrRkBBBBBBkBBBBBBkrrRk...",
-  "...krrRkByBByBkByBByBkrrRk...",
-  "...krrRkBBBBBBkBBBBBBkrrRk...",
-  "...krrRkBBBBBBkBBBBBBkrrRk...",
-  "...krrRkByBByBkByBByBkrrRk...",
-  "...krrRkBBBBBBkBBBBBBkrrRk...",
-  "...krrRkBBBBBykyBBBBBkrrRk...",
-  "...krrRkBBBBBBkBBBBBBkrrRk...",
-  "...krrRkByBByBkByBByBkrrRk...",
-  "...krrRkBBBBBBkBBBBBBkrrRk...",
-  "...krrRkBBBBBBkBBBBBBkrrRk...",
-  "...krrRkByBByBkByBByBkrrRk...",
+  "...kbbBkkkkkkkkkkkkkkkbbBk...",
+  "...kbbBkrrrrrrkrrrrrrkbbBk...",
+  "...kbbBkrRRRRrkrRRRRrkbbBk...",
+  "...kbbBkrRrrRrkrRrrRrkbbBk...",
+  "...kbbBkrRrrRrkrRrrRrkbbBk...",
+  "...kbbBkrRRRRrkrRRRRrkbbBk...",
+  "...kbbBkrrrrrrkyrrrrrkbbBk...",
+  "...kbbBkrRRRRrkrRRRRrkbbBk...",
+  "...kbbBkrRrrRrkrRrrRrkbbBk...",
+  "...kbbBkrRrrRrkrRrrRrkbbBk...",
+  "...kbbBkrRrrRrkrRrrRrkbbBk...",
+  "...kbbBkrRRRRrkrRRRRrkbbBk...",
+  "...kbbBkrrrrrrkrrrrrrkbbBk...",
   "..kttttttttttttttttttttttTk..",
   ".kkkkkkkkkkkkkkkkkkkkkkkkkkk.",
 ];
 // The doors swung in, with lamplight behind them.
-const gateOpen = gate.map((row, y) => (y > 7 && y < 20 ? `${row.slice(0, 8)}BBkyyyhyyykBB${row.slice(21)}` : row));
+const gateOpen = gate.map((row, y) => (y > 7 && y < 20 ? `${row.slice(0, 8)}rRkyyyhyyykRr${row.slice(21)}` : row));
 
-// A rack of prayer plaques hung in two rows under a little roof.
+// A rack of prayer plaques under a little roof: four hung tablets, each with two lines of writing.
+const tablets = (one, two) => [".kbkSSSSSSSSSSSSSkbk.", ".kbkBB444BBB444BBkbk.", `.kbkB${one[0]}B${two[0]}Bkbk.`, ".kbkB44444B44444Bkbk.", `.kbkB${one[1]}B${two[1]}Bkbk.`, ".kbkB44444B44444Bkbk."];
 const ema = [
   "..kkkkkkkkkkkkkkkkk..",
   ".kuTTTTTTTTTTTTTTTuk.",
   "kkkkkkkkkkkkkkkkkkkkk",
-  ".kbkBBBBBBBBBBBBBkbk.",
-  ".kbkSS4SSS4SSS4SSkbk.",
-  ".kbkS444S444S444Skbk.",
-  ".kbkSbb4S4bbSbb4Skbk.",
-  ".kbkS444S444S444Skbk.",
-  ".kbkBBBBBBBBBBBBBkbk.",
-  ".kbkSS4SSS4SSS4SSkbk.",
-  ".kbkS444S444S444Skbk.",
-  ".kbkS4bbSbb4S4bbSkbk.",
-  ".kbkS444S444S444Skbk.",
+  ...tablets(["4NNN4", "4NN44"], ["4NN44", "4NNN4"]),
+  ...tablets(["4NN44", "4NNN4"], ["4NNN4", "44NN4"]),
   ".kbkkkkkkkkkkkkkkkbk.",
-  ".kbk.............kbk.",
   ".kbk.............kbk.",
   ".kbk.............kbk.",
   "kkkkk...........kkkkk",
 ];
-// The same rack with the plaques swung a pixel to one side.
-const emaSwing = ema.map((row, y) => ((y > 4 && y < 8) || (y > 9 && y < 13) ? `${row.slice(0, 4)}S${row.slice(4, 16)}${row.slice(17)}` : row));
+// The same rack with the tablets swung a pixel to one side.
+const emaSwing = ema.map((row, y) => ((y > 3 && y < 9) || (y > 9 && y < 15) ? `${row.slice(0, 4)}B${row.slice(4, 16)}${row.slice(17)}` : row));
 
 // A vermilion torii; through it, a bamboo grove and a path.
 const torii = [
@@ -87,10 +80,20 @@ const torii = [
 // The grove a moment later: the leaves have moved.
 const toriiSway = torii.map((row, y) => ({ 7: "..krRk5Gl5g5GkrRk..", 8: "..krRk5d55glGkrRk..", 10: "..krRk5G5lg5dkrRk..", 12: "..krRklG55g5GkrRk..", 13: "..krRk5d5lg5GkrRk.." })[y] ?? row);
 
+// Where the train goes: Osaka's emblem, a yellow billboard with a red disc, on a post behind it.
+const plate = [
+  "....................kkkkkkkkk.",
+  "....................kyyyyyyyk.",
+  "....................kyyrrryyk.",
+  "....................kyrrrrryk.",
+  "....................kyyrrryyk.",
+  "....................kyyyyyyyk.",
+  "....................kkkkkkkkk.",
+];
 // A carriage waiting at the platform. It is already night where it is going.
-const train = [
-  "............kkkkkk............",
-  ".............k..k.............",
+const carriage = [
+  "............kkkkkk......k.....",
+  ".............k..k.......k.....",
   "..kkkkkkkkkkkkkkkkkkkkkkkkkk..",
   ".kAAAAAAAAAAAAAAAAAAAAAAAAAAk.",
   "kcccccccccccccccccccccccccccck",
@@ -107,19 +110,21 @@ const train = [
   "uTuuTuuTuuTuuTuuTuuTuuTuuTuuTu",
 ];
 // Doors open, lights on, and the lit signs outside have slid along.
-const trainOpen = train.map((row, y) => (y > 4 && y < 11 ? `${row.slice(0, 12)}kyyyyk${row.slice(18)}` : row)).map((row, y) => (y > 4 && y < 8 ? row.replaceAll("6y", "y6").replaceAll("67", "76") : row));
+const train = [...plate, ...carriage];
+const trainOpen = carriage.map((row, y) => (y > 4 && y < 11 ? `${row.slice(0, 12)}kyyyyk${row.slice(18)}` : row)).map((row, y) => (y > 4 && y < 8 ? row.replaceAll("6y", "y6").replaceAll("67", "76") : row));
+trainOpen.unshift(...plate);
 
-// A carved wooden deer on a street railing. Scenery only.
+// A carved wooden deer on a street railing, in plain wood browns. Scenery only.
 const woodDeer = [
-  "...Y...Y.....",
-  "...YY.YY.....",
-  "...YyyyO.....",
-  "...ykykO.....",
-  "...YyyyO.....",
-  "....YyO......",
-  "...YyyyyO....",
-  "...YyyyyO....",
-  "...YO..YO....",
+  "...B...B.....",
+  "...BB.BB.....",
+  "...Bbbbs.....",
+  "...bkbks.....",
+  "...Bbbbs.....",
+  "....Bbs......",
+  "...Bbbbbs....",
+  "...Bbbbbs....",
+  "...Bs..Bs....",
   "uuuuuuuuuuuuu",
   ".u....u....u.",
   "uuuuuuuuuuuuu",

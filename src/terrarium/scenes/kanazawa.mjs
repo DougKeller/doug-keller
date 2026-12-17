@@ -1,5 +1,5 @@
 // Kanazawa: a stone-paved teahouse street under a clear sky. A utility pole with four cross-arms,
-// a lattice house with a curtain over its door, a bookshop, a print of Tokyo on an easel, and an
+// a lattice house with a curtain over its door, a bookshop, a print of Hakone on an easel, and an
 // alley that leads to Kyoto.
 import { palette, sprites } from "./kanazawa-sprites.mjs";
 import { PAL } from "../palette.mjs";
@@ -120,7 +120,7 @@ export default {
   decor: ["paver", "paver", "paver", "moss", "mossWide"],
   slots: [
     { id: "garden", w: 20, optional: true }, { id: "signin", w: 30 }, { id: "about", w: 21 }, { id: "writing", w: 30 },
-    { id: "go1", w: 15 }, { id: "lamp", w: 9, optional: true }, { id: "go2", w: 28 },
+    { id: "go1", w: 15 }, { id: "go2", w: 28 },
   ],
   make(L, A, t) {
     const pole = makePole(t, L.tallH);
@@ -131,8 +131,6 @@ export default {
     const flyer = { x: 0, y: 0, v: 0, wait: 3 };
     const statics = [];
     if (L.at.garden !== undefined) statics.push(t.stand(A.garden, L.at.garden));
-    if (L.at.lamp !== undefined) statics.push(t.stand(A.paperLantern, L.at.lamp));
-    const lamp = statics.find((s) => s.img === A.paperLantern);
     return {
       back(g) {
         sky(g, L, t.rng(11));
@@ -140,10 +138,7 @@ export default {
         wires(g, L, pole, poleAt);
       },
       statics,
-      lights: lamp ? [{ x: lamp.x + 4, y: lamp.y + 6, r: 26, colour: [70, 40, 16] }] : [],
-      lit(g) {
-        if (lamp) px(g, PAL.y, lamp.x + 2, lamp.y + 3, 5, 7);
-      },
+      lights: [],
       things: (S) => {
         const beat = Math.floor(S.time / 0.26) % 2;
         const on = (id) => S.hover === id && beat;
@@ -152,7 +147,7 @@ export default {
           about: { ...poleAt },
           signin: t.stand(breeze ? A.machiyaB : A.machiya, L.at.signin),
           writing: t.stand(on("writing") ? A.bookshopB : A.bookshop, L.at.writing),
-          go1: { ...t.stand(on("go1") ? A.easelB : A.easel, L.at.go1), to: "tokyo", tint: "none" },
+          go1: { ...t.stand(on("go1") ? A.easelB : A.easel, L.at.go1), to: "hakone", tint: "none" },
           go2: { ...t.stand(on("go2") || (S.time % 7 < 0.5) ? A.alleyB : A.alley, L.at.go2), to: "kyoto" },
         };
       },

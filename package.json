@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "check": "node scripts/check-workflows.mjs && node scripts/check-lines.mjs"
+    "check": "node scripts/check-workflows.mjs && node scripts/check-lines.mjs && node scripts/check-places.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

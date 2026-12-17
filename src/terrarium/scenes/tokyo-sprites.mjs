@@ -10,13 +10,13 @@ export const palette = {
   j: "#6fd0d8", // neon cyan
   x: "#3b3438", // wall after dark
   X: "#1d1a1e",
-  z: "#5a2a12", // water in the lit bowl
+  z: "#5a2a12", // unlit paper between the pagoda's posts
 };
 
 // Replaces some rows of a sprite, for a second frame.
 const swap = (rows, changes) => rows.map((row, i) => changes[i] ?? row);
 
-// An izakaya: tiled eave, lattice window, a noren over the door and a red lantern. The way in.
+// An izakaya: tiled eave, lattice window, a noren over a vermilion door with a brass knob, a red lantern.
 const izakaya = [
   "...kkkkkkkkkkkkkkkkkkkk...",
   "..kTuTuTuTuTuTuTuTuTuTuk..",
@@ -27,70 +27,74 @@ const izakaya = [
   "..kBkfkfkfkBvvvvvvvBkkrrrk",
   "..kBkfkfkfkBvhvhvhvBkkrfrk",
   "..kBkkkkkkkBvvvkvvvBkkrfrk",
-  "..kBkfkfkfkBvvvkvvvBkkrrrk",
-  "..kBkfkfkfkBvvvkvvvBk.kkk.",
-  "..kBkkkkkkkBfffffffBk..k..",
-  "..kBSSSSSSSBfffffffBk.....",
-  "..kBSbbbbbSBfffffffBk.....",
-  "..kBSSSSSSSBfYYYYYfBk.....",
-  "..kBSSSSSSSBYYYYYYYBk.....",
+  "..kBkfkfkfkBrrrrrrrBkkrrrk",
+  "..kBkfkfkfkBrrrrrrrBk.kkk.",
+  "..kBkkkkkkkBrrrrrrrBk..k..",
+  "..kBSSSSSSSBrrrrryrBk.....",
+  "..kBSbbbbbSBrrrrrrrBk.....",
+  "..kBSSSSSSSBrrrrrrrBk.....",
+  "..kBSSSSSSSBRRRRRRRBk.....",
   ".kttttttttttttttttttTk....",
   ".kkkkkkkkkkkkkkkkkkkkk....",
 ];
 
-// A kiosk of prints: striped awning, sheets pegged on a line, papers racked below.
+// A print kiosk: a plain indigo awning, ruled sheets pegged on a line, an open book on the counter.
 const kiosk = [
   "kkkkkkkkkkkkkkkkkkkkkk",
-  "kqqaaqqaaqqaaqqaaqqaak",
-  "kqqaaqqaaqqaaqqaaqqaak",
-  "kQQAAQQAAQQAAQQAAQQAAk",
+  "kvvvvvvvvvvvvvvvvvvvvk",
+  "kVVVVVVVVVVVVVVVVVVVVk",
   ".kkkkkkkkkkkkkkkkkkkk.",
-  ".kXXXXXXXXyXXXXXXXXXk.",
-  ".kXXqqXaaXvvXaaXYYXXk.",
-  ".kXXaaXaaXaaXaaXaaXXk.",
-  ".kXXaaXAAXaaXAAXaaXXk.",
-  ".kXXXXXXXXXXXXXXXXXXk.",
+  ".kXXXyXXXXXyXXXXyXXXk.",
+  ".kXaaaaaXaaaaXaaaaaXk.",
+  ".kXauuuaXauuaXauuuaXk.",
+  ".kXaaaaaXaaaaXaaaaaXk.",
+  ".kXauuaaXauaaXauuaaXk.",
+  ".kXaaaaaXaaaaXaaaaaXk.",
   ".kbbbbbbbbbbbbbbbbbbk.",
   ".kBXXXXXXXXXXXXXXXXBk.",
-  ".kBXqqqXaaaXvvvXYYYBk.",
-  ".kBXqaqXaQaXvavXYaYBk.",
-  ".kBXaaaXaaaXaaaXaaaBk.",
-  ".kBXXXXXXXXXXXXXXXXBk.",
+  ".kBXaaaaaaAAaaaaaaXBk.",
+  ".kBXauuuuaAAauuuuaXBk.",
+  ".kBXaaaaaaAAaaaaaaXBk.",
+  ".kBXauuuaaAAauuaaaXBk.",
+  ".kBXAAAAAAAAAAAAAAXBk.",
   ".kBBBBBBBBBBBBBBBBBBk.",
   ".kkkkkkkkkkkkkkkkkkkk.",
 ];
 
-// A station platform seen side on: canopy, hanging sign, a train standing at the yellow line.
+// A station platform seen side on: canopy, a hanging sign with a mountain on it, and the red
+// Hakone mountain train standing at the yellow line.
 const station = [
   "kkkkkkkkkkkkkkkkkkkkkkk",
   "kttttttttttttttttttttTk",
   "kkkkkkkkkkkkkkkkkkkkkkk",
-  ".kTXXXXXkvvvvvkXXXXXTk.",
-  ".kTXXXXXkvhhvhkXXXXXTk.",
-  ".kTXXXXXkkkkkkkXXXXXTk.",
+  ".kTXXXXkVVVhVVVkXXXXTk.",
+  ".kTXXXXkVVWhWVVkXXXXTk.",
+  ".kTXXXXkVWWWWWVkXXXXTk.",
   ".kTkkkkkkkkkkkkkkkkkTk.",
   ".kTuuuuuuuuuuuuuuuuuTk.",
-  ".kTaaaaaakkkkkaaaaaaTk.",
-  ".kTaffaffkfkfkffaffaTk.",
-  ".kTaffaffkfkfkffaffaTk.",
+  ".kTRRRRRRkkkkkRRRRRRTk.",
+  ".kTrffrffkfkfkffrffrTk.",
+  ".kTrffrffkfkfkffrffrTk.",
+  ".kTrrrrrrkrkrkrrrrrrTk.",
   ".kTaaaaaakakakaaaaaaTk.",
-  ".kTggggggkgkgkggggggTk.",
-  ".kTaaaaaakakakaaaaaaTk.",
+  ".kTRRRRRRkRkRkRRRRRRTk.",
   "kyyyyyyyyyyyyyyyyyyyyyk",
   "kttttttttttttttttttttTk",
   "kTTTTTTTTTTTTTTTTTTTTTk",
   "kkkkkkkkkkkkkkkkkkkkkkk",
 ];
-const doors = ".kTaaaaaakfffkaaaaaaTk.";
+const doors = ".kTrrrrrrkfffkrrrrrrTk.";
 
-// An alley between two buildings under a neon arch: signs, a string of lanterns, a lit door far in.
+// An alley between two buildings, under Osaka's yellow billboard with its red disc: neon signs,
+// a string of lanterns, a lit door far in.
 const alley = [
   "kkkkkkkkkkkkkkkkkkk",
-  "kxxxkQqqhqhqqQkxxxk",
-  "kxfxkkkkkkkkkkkxxxk",
-  "kxfxkVVVVVVVVVkxfxk",
-  "kxxxkqqVVVVVVVkxfxk",
-  "kxxxkqhVVVVVVVkxxxk",
+  "kxxxkyyyyyyyyykxxxk",
+  "kxfxkyyyrrryyykxxxk",
+  "kxfxkyyrrrrryykxfxk",
+  "kxxxkyyyrrryyykxfxk",
+  "kxxxkyyyyyyyyykxxxk",
+  "kxxxkkkkkkkkkkkxxxk",
   "kxfxkqqVrVrVrVkxxxk",
   "kxfxkqhVVVVVjjkxfxk",
   "kxxxkqqXXXXXhjkxfxk",
@@ -115,27 +119,27 @@ const alley = [
 
 export const sprites = {
   izakaya,
-  // The noren parts.
-  izakayaOpen: swap(izakaya, { 8: "..kBkkkkkkkBvvfffvvBkkrfrk", 9: "..kBkfkfkfkBvfffffvBkkrrrk", 10: "..kBkfkfkfkBvfffffvBk.kkk." }),
+  // The door stands ajar, light behind it.
+  izakayaOpen: swap(izakaya, Object.fromEntries([9, 10, 11, 12, 13, 14, 15].map((i) => [i, izakaya[i].replace("Brrr", "Bfff").replace("BRRR", "Bfff")]))),
   kiosk,
   // The pegged sheets lift in a draught.
-  kioskFlutter: swap(kiosk, { 7: ".kXXXaaXaaXaaXaaXaaXk.", 8: ".kXXXXaaXAAXaaXAAXaak." }),
+  kioskFlutter: swap(kiosk, { 8: ".kXXauuaaXauaaXauuaak.", 9: ".kXXXaaaaaXaaaaXaaaak." }),
   station,
   // The doors slide open.
-  stationOpen: swap(station, { 9: ".kTaffaffkfffkffaffaTk.", 10: ".kTaffaffkfffkffaffaTk.", 11: doors, 12: ".kTggggggkfffkggggggTk.", 13: doors }),
+  stationOpen: swap(station, { 9: ".kTrffrffkfffkffrffrTk.", 10: ".kTrffrffkfffkffrffrTk.", 11: doors, 12: ".kTaaaaaakfffkaaaaaaTk.", 13: ".kTRRRRRRkfffkRRRRRRTk." }),
   alley,
-  // A goldfish bowl glowing on a stool. The fish is drawn live.
+  // A goldfish bowl on a stool, unlit: scenery, kept dimmer than the things. The fish is drawn live.
   bowl: [
     "...kkkkk...",
-    "..kYyyyYk..",
-    ".kYzzzzzYk.",
-    "kYzzzzzzzYk",
-    "kYzzzzzzzYk",
-    "kyzzzzzzzyk",
-    "kYzzqzqzzYk",
-    "kYzgqqgqzYk",
-    ".kYlgqlgYk.",
-    "..kYYYYYk..",
+    "..kTtttTk..",
+    ".kTcccccTk.",
+    "kTcccccccTk",
+    "kTcccccccTk",
+    "ktcccccccTk",
+    "kTccGcGccTk",
+    "kTcGGGcGcTk",
+    ".kTTGTTGTk.",
+    "..kTTTTTk..",
     "...kkkkk...",
     "..kBBBBBk..",
     "..kBkkkBk..",

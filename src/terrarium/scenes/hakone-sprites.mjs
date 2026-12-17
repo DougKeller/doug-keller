@@ -1,5 +1,5 @@
 // Hakone's pixel art. Letters are PAL keys plus the place's own (see `palette` in hakone.mjs):
-// 1 2 3 browns, 4 5 pale and slate blue, 6 7 train red. "f" is a lit window or lamp.
+// 1 2 3 browns, 4 5 pale and slate blue, 6 7 train red, 8 9 0 Tokyo night, neon pink and towers, m faded cloth. "f" is a lit window or lamp.
 const wall = (row) => `..k3${row}3k..`;
 const DOOR = /kr(rr|hh|ry)rk/;
 
@@ -27,40 +27,41 @@ const station = [
   `.${"k".repeat(28)}.`,
 ];
 
-// The timetable and notices under a little roof. Marks, not letters.
+// The timetable: an open book on a one-legged lectern, its pages ruled with marks, not letters.
 const board = [
-  "...kkkkkkkkkkk...",
-  ".kk55u55u55u55kk.",
+  "..kkkkkk.kkkkkk..",
+  ".kaaaaaakaaaaaak.",
+  ".kauuuaakauuauak.",
+  ".kaaaaaakaaaaaak.",
+  ".kauauuakauuuaak.",
+  ".kaaaaaakaaaaaak.",
+  ".kauuaaakaruuaak.",
+  ".kaaaaaakaaaaaak.",
   "kkkkkkkkkkkkkkkkk",
-  "..k11111111111k..",
-  "..k1aaaaa1aaa1k..",
-  "..k1aAAAa1ara1k..",
-  "..k1aaaaa1aaa1k..",
-  "..k1aAAaa1aAa1k..",
-  "..k1aaaaa1aAa1k..",
-  "..k1aAAAa1aaa1k..",
-  "..k1aaaaa1yyy1k..",
-  "..k11111111111k..",
-  "..kkkkkkkkkkkkk..",
-  "...k1k.....k1k...",
-  "...k1k.....k1k...",
-  "...k1k.....k1k...",
-  "..kkkkk...kkkkk..",
+  "k222222222222222k",
+  ".kkkkkkkkkkkkkkk.",
+  "......k121k......",
+  "......k121k......",
+  "......k121k......",
+  "......k121k......",
+  "....kkk121kkk....",
+  "....kkkkkkkkk....",
 ];
-const boardFlip = board.map((row, y) => ({ 5: "..k1aaAAa1aaa1k..", 7: "..k1aAAAa1ara1k..", 9: "..k1aaAaa1aAa1k.." })[y] ?? row);
+// A page turning: the right-hand page lifts and its lines change.
+const boardFlip = board.map((row, y) => ({ 0: "..kkkkkk.kkkkk...", 1: ".kaaaaaakaaaaAk..", 2: ".kauuuaakauuaAk..", 4: ".kauauuakaauuaak.", 6: ".kauuaaakauuraak." })[y] ?? row);
 
-// What the painting shows: bamboo and a vermilion gate. It leads to Kyoto.
+// What the painting shows: a night skyline hung with pink neon. It leads to Tokyo.
 const picture = [
-  "G4l4G44444444",
-  "GlG4G4rrrrrrr",
-  "G4G4Gl4r444r4",
-  "GlG4G44rrrrr4",
-  "G4GlG44r444r4",
-  "G4G4Gl4r444r4",
-  "GlG4G44r444r4",
-  "G4G4G44r444r4",
-  "gggggggRgggRg",
-  "ggglgggggglgg",
+  "8888888888h88",
+  "8880008888888",
+  "8880y08880008",
+  "8880908889998",
+  "0000900889998",
+  "0y00900000y08",
+  "0000900y00000",
+  "0990y00009900",
+  "0000000y00000",
+  "0900090009090",
 ];
 const easel = [
   "........kbk........",
@@ -76,7 +77,8 @@ const easel = [
   "..kkk...........kkk",
 ];
 
-// A ropeway gondola on its hanger: big lit windows in a blue frame, a red belly.
+// A ropeway gondola on its hanger: big lit windows in a blue frame. It leads to Kanazawa, so its
+// side carries a band of dark lattice and a red-and-white paper lantern hangs beneath.
 const gondola = [
   "......kkk......",
   ".......k.......",
@@ -89,10 +91,13 @@ const gondola = [
   "k5kffffkffffk5k",
   "k5kffffkffffk5k",
   "k5kkkkkkkkkkk5k",
-  "k5555555555555k",
-  "kaaaaaaaaaaaaak",
-  ".k66666666666k.",
-  "..kkkkkkkkkkk..",
+  "k2k2k2k2k2k2k2k",
+  "k2k2k2k2k2k2k2k",
+  ".kkkkkkkkkkkkk.",
+  ".....krrrk.....",
+  ".....kaaak.....",
+  ".....krrrk.....",
+  "......kkk......",
 ];
 
 // One car of the mountain railway. Two run coupled.
@@ -111,11 +116,11 @@ const car = [
   `...kk...kk${".".repeat(14)}kk...kk...`,
 ];
 
-// Scenery, so no dark outline: the museum garden's fountain pool, a bench, a red parasol.
+// Scenery, so no dark outline: the museum garden's fountain pool, a bench, a faded parasol.
 const fountain = [
   ".............tt.............",
   ".............TT.............",
-  "..wwhwwwwwwwwwwwwwwwwwhwww..",
+  "..WWwWWWWWWWWWWWWWWWWWwWWW..",
   `.${"u".repeat(26)}.`,
   `u${"t".repeat(24)}TTu`,
   `up${"t".repeat(22)}TTTu`,
@@ -133,11 +138,11 @@ const bench = [
 ];
 const parasol = [
   "......3......",
-  "....rrrrr....",
-  "..rrrrrrrrr..",
-  ".rrrRrrrRrrr.",
-  "rrrRrrrrrRrrr",
-  "R..R..1..R..R",
+  "....mmmmm....",
+  "..mmmmmmmmm..",
+  ".mmm3mmm3mmm.",
+  "mmm3mmmmm3mmm",
+  "3..3..1..3..3",
   ...Array(12).fill("......1......"),
   "....uuuuu....",
 ];

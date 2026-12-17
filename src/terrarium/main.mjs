@@ -78,6 +78,34 @@ const syncPlace = () => { if (chosenPlace() !== S.def.id) build(placeById(chosen
 document.addEventListener("change", (e) => { if (e.target.name === "theme") syncPlace(); });
 systemDark.addEventListener("change", syncPlace);
 
+// Hints that things can be clicked. Each in turn glints (and on a touch screen, which has no
+// hover, shows its name for a moment): the two ways out first, then the rest, then round again in
+// a new order, more slowly. Nothing is skipped and nothing repeats within a round.
+const FIRST_ROUND = ["go1", "go2", "about", "writing", "signin", "build"];
+function hints(dt) {
+  S.flash = Math.max(0, (S.flash ?? 0) - dt);
+  if (S.hinting && (S.hintLeft -= dt) <= 0) {
+    nav.querySelector(`[data-spot="${S.hinting}"]`).classList.remove("hint");
+    S.hinting = null;
+  }
+  if (S.intro < 1 || S.leaving || panels.isOpen() || S.hover) return;
+  S.hint -= dt;
+  if (S.hint > 0) return;
+  if (!S.queue?.length) {
+    S.queue = S.rounds ? [...FIRST_ROUND].sort(() => S.rand() - 0.5) : [...FIRST_ROUND];
+    S.rounds = (S.rounds ?? 0) + 1;
+  }
+  const id = S.queue.shift();
+  const p = P[id];
+  S.hint = S.rounds > 1 ? 4 + S.rand() * 3 : 2.5;
+  S.fx.sparkles.push({ x: p.x + Math.round(p.w * (0.3 + S.rand() * 0.4)), y: p.y + Math.round(Math.min(p.h, 30) * S.rand() * 0.5), life: 0.7 });
+  if (noHover.matches) {
+    S.hinting = id;
+    S.hintLeft = 1.8;
+    nav.querySelector(`[data-spot="${id}"]`).classList.add("hint");
+  }
+}
+
 function update(dt) {
   S.time += dt;
   updateFigure(S.actors.fig, S, dt);
@@ -85,21 +113,7 @@ function update(dt) {
   for (const k of S.actors.koi) updateKoi(k, S, dt);
   updateFx(S, dt);
   S.made.update?.(S, dt);
-  // Every so often one of the clickable things glints, as a hint that it can be clicked.
-  S.hint -= dt;
-  if (S.hint <= 0 && !panels.isOpen() && !S.hover) {
-    S.hint = 3.5 + S.rand() * 3;
-    const ids = Object.keys(P).filter((id) => id !== S.hover);
-    const id = ids[Math.floor(S.rand() * ids.length)];
-    const p = P[id];
-    S.fx.sparkles.push({ x: p.x + Math.round(p.w * (0.3 + S.rand() * 0.4)), y: p.y + Math.round(Math.min(p.h, 30) * S.rand() * 0.5), life: 0.7 });
-    // A touch screen has no hover, so there the glint also shows the thing's name for a moment.
-    if (noHover.matches) {
-      const el = nav.querySelector(`[data-spot="${id}"]`);
-      el.classList.add("hint");
-      setTimeout(() => el.classList.remove("hint"), 1800);
-    }
-  }
+  hints(dt);
   S.nextRain = (S.nextRain ?? 50 + S.rand() * 60) - dt;
   if (S.nextRain <= 0) { S.rain = 7; S.nextRain = 80 + S.rand() * 80; }
 }
@@ -117,7 +131,7 @@ function frame(dt) {
   render(g, S, P);
   if (S.leaving) mosaic(g, S, scratch, 1 - S.leaving.t);
   else if (S.intro < 1) mosaic(g, S, scratch, S.intro);
-  spots.update(P, S.L.scale);
+  spots.update(P, S.L.scale, S.L.inner.y0);
 }
 
 // Pointer: the fireflies follow it; a click on the ground sends Doug there; a tap on the glass
@@ -137,7 +151,11 @@ cv.addEventListener("pointerdown", (e) => {
     fig.wave = 0;
     return;
   }
-  if (y < inner.y1) startle(S, x, y);
+  // A tap on empty glass startles the animals and, for a moment, rings everything that can be clicked.
+  if (y < inner.y1) {
+    startle(S, x, y);
+    S.flash = 0.7;
+  }
 });
 nav.querySelector('[data-spot="doug"]').addEventListener("click", () => {
   const fig = S.actors.fig;
@@ -150,7 +168,7 @@ nav.querySelector('[data-spot="doug"]').addEventListener("click", () => {
 // stands for experience, the crab, and whatever stands for writing.
 function drawIcons() {
   for (const icon of document.querySelectorAll("canvas[data-icon]")) {
-    const src = P[icon.dataset.icon].img;
+    const src = P[icon.dataset.icon].icon ?? P[icon.dataset.icon].img;
     const w = Math.min(24, src.width), h = Math.min(16, src.height);
     icon.width = 24;
     icon.height = 16;

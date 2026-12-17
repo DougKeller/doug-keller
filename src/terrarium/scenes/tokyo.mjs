@@ -1,5 +1,6 @@
-// Tokyo after dark: a five-storey pagoda with four lit tiers, an izakaya door, a goldfish bowl
-// glowing on a stool, a kiosk of prints, a station mouth (to Hakone) and a neon alley (to Osaka).
+// Tokyo after dark: a five-storey pagoda with four lit tiers, an izakaya with a vermilion door, a
+// dim goldfish bowl on a stool, a print kiosk, a station with the red Hakone train, and an alley
+// under Osaka's yellow billboard.
 // Behind them towers at blue hour and an elevated railway with a train that passes now and then.
 import { PAL, ROOM } from "../palette.mjs";
 import { palette, sprites } from "./tokyo-sprites.mjs";
@@ -181,10 +182,10 @@ export default {
   make(L, A, t) {
     const pagoda = makePagoda(t, L.tallH), train = makeTrain(t);
     const glow = {};
-    for (const [name, letters] of [["izakaya", "fr"], ["izakayaOpen", "fr"], ["kiosk", "yaqvY"], ["kioskFlutter", "yaqvY"], ["station", "fhagy"], ["stationOpen", "fhagy"], ["bowl", "Yyzqgl"], ["alley", "fqQhjr"]]) {
+    for (const [name, letters] of [["izakaya", "frRy"], ["izakayaOpen", "frRy"], ["kiosk", "ya"], ["kioskFlutter", "ya"], ["station", "fharRyW"], ["stationOpen", "fharRyW"], ["alley", "fqQhjry"]]) {
       glow[name] = glowOf(t, sprites[name], letters);
     }
-    const alleyDim = glowOf(t, sprites.alley, "fr");
+    const alleyDim = glowOf(t, sprites.alley, "fry");
     const bowl = t.stand(A.bowl, L.at.bowl);
     const signal = L.at.signal === undefined ? null : t.stand(A.signal, L.at.signal);
     const gy = L.gy, mid = (id, w) => L.at[id] + (w >> 1);
@@ -195,7 +196,6 @@ export default {
         { x: mid("about", 31), y: gy - 12, r: 22, colour: [40, 24, 10] },
         { x: L.at.signin + 15, y: gy - 3, r: 12, colour: WARM },
         { x: L.at.signin + 23, y: gy - 10, r: 11, colour: RED },
-        { x: bowl.x + 5, y: bowl.y + 5, r: 14, colour: [64, 34, 8] },
         { x: mid("writing", 22), y: gy - 9, r: 17, colour: WARM },
         { x: mid("go1", 23), y: gy - 6, r: 16, colour: BLUE },
         { x: mid("go2", 19), y: gy - 8, r: 16, colour: PINK },
@@ -229,12 +229,10 @@ export default {
       },
       draw(g, S, T) {
         if (rail.wait > 0) return;
-        // Cropped to the glass, and the pagoda drawn again over it so the train passes behind.
-        const x = Math.round(rail.x), a = Math.max(x, L.inner.x0), b = Math.min(x + train.width, L.inner.x1);
-        if (b <= a) return;
-        g.drawImage(train, a - x, 0, b - a, 6, a, trainY, b - a, 6);
-        const sy = trainY - pagodaY;
-        if (a < L.at.about + 31 && b > L.at.about && sy >= 0) g.drawImage(t.tinted(pagoda.img, T.lamp), 0, sy, 31, 6, L.at.about, trainY, 31, 6);
+        // The pagoda is drawn again over the train so it passes behind.
+        const x = Math.round(rail.x), sy = trainY - pagodaY;
+        g.drawImage(train, x, trainY);
+        if (x < L.at.about + 31 && x + train.width > L.at.about && sy >= 0) g.drawImage(t.tinted(pagoda.img, T.lamp), 0, sy, 31, 6, L.at.about, trainY, 31, 6);
       },
       lit(g, S, P) {
         const time = S.time, hover = S.hover;
@@ -246,18 +244,16 @@ export default {
         });
         g.drawImage(hover === "signin" ? glow.izakayaOpen : glow.izakaya, P.signin.x, P.signin.y);
         g.drawImage(P.writing.img === A.kiosk ? glow.kiosk : glow.kioskFlutter, P.writing.x, P.writing.y);
-        g.drawImage(glow.bowl, bowl.x, bowl.y);
         // Station: the train's doors open when pointed at.
         g.drawImage(hover === "go1" ? glow.stationOpen : glow.station, P.go1.x, P.go1.y);
         // Alley: the neon stutters now and then; pointed at, it pulses.
         const off = hover === "go2" ? Math.floor(time / 0.16) % 3 === 0 : Math.sin(time * 3.1) + Math.sin(time * 7.3) > 1.75;
         g.drawImage(off ? alleyDim : glow.alley, P.go2.x, P.go2.y);
-        // The goldfish circles its bowl, tail flicking behind it.
-        const dir = Math.cos(time * 0.8) > 0 ? 1 : -1;
-        const fx = bowl.x + 5 + Math.round(2 * Math.sin(time * 0.8)), fy = bowl.y + 4 + Math.round(Math.sin(time * 1.9) * 0.8);
-        px(g, PAL.o, fx - 1, fy, 3, 1);
-        px(g, PAL.y, fx + dir, fy);
-        px(g, PAL.r, fx - dir * 2, fy - (Math.floor(time * 4) % 2), 1, 2);
+        // The goldfish drifts round its unlit bowl, in muted colours: scenery, not a thing to click.
+        const dir = Math.cos(time * 0.5) > 0 ? 1 : -1;
+        const fx = bowl.x + 5 + Math.round(2 * Math.sin(time * 0.5)), fy = bowl.y + 4;
+        px(g, "#7d4a36", fx - 1, fy, 3, 1);
+        px(g, "#5c3328", fx - dir * 2, fy);
         // Signal: red, and green for a while.
         if (signal) {
           const go = time % 14 > 10;

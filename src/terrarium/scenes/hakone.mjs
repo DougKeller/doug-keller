@@ -1,13 +1,13 @@
 // Hakone at dusk: a little mountain station under misty ridges. A red train slides in and out
 // behind the platform, the ropeway gondola leads to Kanazawa, and the painting on the easel in the
-// museum garden leads to Kyoto. The ropeway pylon, with its four lit cross-arms, is Experience.
+// museum garden leads to Tokyo. The ropeway pylon, with its four lit cross-arms, is Experience.
 import { PAL } from "../palette.mjs";
 import { sprites } from "./hakone-sprites.mjs";
 
 const px = (g, colour, x, y, w = 1, h = 1) => { g.fillStyle = colour; g.fillRect(x, y, w, h); };
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-const palette = { 1: "#614c38", 2: "#9b8369", 3: "#5a3d2e", 4: "#b0c8e6", 5: "#728aab", 6: "#cf3a2e", 7: "#96241f" };
+const palette = { 1: "#614c38", 2: "#9b8369", 3: "#5a3d2e", 4: "#b0c8e6", 5: "#728aab", 6: "#cf3a2e", 7: "#96241f", 8: "#1b1f4a", 9: "#e0607f", 0: "#3a4178", m: "#9a7468" };
 const LAMP = "#e8c98a"; // a lamp or window before it is lit
 const SKY = ["#7f96bd", "#93abd0", "#b0c8e6", "#c9d6e8", "#e6d3c4", "#eec3a6"];
 // Four ridges, far to near: how high each stands (as a part of the tank's height), colour, wavelength, relief.
@@ -70,8 +70,8 @@ function railway(g, L, poles) {
 }
 
 // The ropeway pylon: a tapering lattice tower in four sections, each topped by a cross-arm with a
-// lamp. Returns the picture and where its lamps are.
-function makePylon(t, h) {
+// lamp. Returns the picture and where its lamps are. `pad` narrows the arms (for the small icon).
+function makePylon(t, h, tiers = 4, pad = 0) {
   const img = t.canvas(26, h), g = img.getContext("2d");
   const leg = (y) => 4 * (y / (h - 1));
   for (let y = 1; y < h; y++) {
@@ -85,8 +85,8 @@ function makePylon(t, h) {
     if (span > 0) px(g, palette[5], lx + 2 + (step < span ? step : 2 * span - step), y);
   }
   const lamps = [];
-  for (let i = 0; i < 4; i++) {
-    const y = 2 + Math.round((i * (h - 6)) / 4), x0 = i === 0 ? 0 : i + 1, w = 26 - 2 * x0;
+  for (let i = 0; i < tiers; i++) {
+    const y = 2 + Math.round((i * (h - 6)) / tiers), x0 = (i === 0 ? 0 : i + 1) + pad, w = 26 - 2 * x0;
     px(g, PAL.k, x0, y, w, 3);
     px(g, palette[4], x0 + 1, y + 1, w - 2, 1);
     for (const x of [x0, x0 + w - 1]) px(g, PAL.k, x, y + 3, 1, 2);
@@ -110,12 +110,15 @@ export default {
   decor: ["tuft"],
   slots: [
     { id: "about", w: 26 }, { id: "signin", w: 30 }, { id: "bench", w: 13, optional: true }, { id: "writing", w: 17 },
-    { id: "fountain", w: 28 }, { id: "parasol", w: 13, optional: true }, { id: "go2", w: 19 },
+    { id: "fountain", w: 28, optional: true }, { id: "parasol", w: 13, optional: true }, { id: "go2", w: 19 },
   ],
   make(L, A, t) {
     const { inner, gy } = L;
     const pylon = makePylon(t, clamp(Math.round(L.tallH * 0.82), 50, 100));
     const at = t.stand(pylon.img, L.at.about);
+    // For the panel header: the top two tiers of a shorter pylon, so it reads as a tower.
+    const icon = t.canvas(24, 16);
+    icon.getContext("2d").drawImage(makePylon(t, 22, 2, 1).img, -1, 0);
     // The ropeway cable runs over the pylon's top arm and climbs to the right.
     const cx = at.x + 25, cy = at.y + 7;
     const slope = Math.min(L.portrait ? 0.45 : 0.1, (cy - inner.y0 - 8) / (inner.x1 - cx));
@@ -130,22 +133,23 @@ export default {
     };
     const lit = { station: glow("station"), stationOpen: glow("stationOpen"), gondola: glow("gondola"), car: glow("car") };
     const still = ["fountain", "bench", "parasol"].filter((id) => L.at[id] !== undefined).map((id) => t.stand(A[id], L.at[id]));
-    const jet = { x: L.at.fountain + 13, y: t.stand(A.fountain, L.at.fountain).y };
+    const jet = L.at.fountain === undefined ? null : { x: L.at.fountain + 13, y: t.stand(A.fountain, L.at.fountain).y };
+    const mid = L.at.fountain ?? L.at.writing + 8; // where the train stops
 
     // The gondola rides the cable back and forth, and waits while it is pointed at.
     const ride = { lo: cx + 8, hi: inner.x1 - 20, x: cx + 8 + (inner.x1 - 28 - cx) * 0.4, dir: 1 };
     // The train: away, then in, a stop at the platform, and out the other side.
-    const rail = { phase: "away", t: 4, dir: -1, stop: clamp(L.at.fountain + 14 - (TRAIN >> 1), inner.x0 + 2, inner.x1 - TRAIN - 2) };
+    const rail = { phase: "away", t: 4, dir: -1, stop: clamp(mid + 14 - (TRAIN >> 1), inner.x0 + 2, inner.x1 - TRAIN - 2) };
     const ends = () => (rail.dir > 0 ? [inner.x0 - TRAIN - 2, inner.x1 + 2] : [inner.x1 + 2, inner.x0 - TRAIN - 2]);
 
     const things = (S) => {
-      const gx = Math.round(ride.x), bob = S.hover === "go1" && Math.floor(S.time / 0.4) % 2 ? 1 : 0;
+      const gx = Math.round(ride.x), gy0 = cable(gx);
       return {
-        about: { img: pylon.img, x: at.x, y: at.y, tint: "moon" },
+        about: { img: pylon.img, x: at.x, y: at.y, tint: "moon", icon },
         signin: { ...t.stand(S.hover === "signin" ? A.stationOpen : A.station, L.at.signin), tint: "lamp" },
         writing: { ...t.stand(S.hover === "writing" && Math.floor(S.time / 0.3) % 2 ? A.boardFlip : A.board, L.at.writing), tint: "lamp" },
-        go1: { img: A.gondola, x: gx - 7, y: cable(gx) + bob, to: "kanazawa", tint: "moon" },
-        go2: { ...t.stand(A.easel, L.at.go2), to: "kyoto", tint: "moon" },
+        go1: { img: A.gondola, x: gx - 7, y: gy0, to: "kanazawa", tint: "moon", hit: { x: gx - 15, y: gy0 - 5, w: 30, h: 30 } },
+        go2: { ...t.stand(A.easel, L.at.go2), to: "tokyo", tint: "moon" },
       };
     };
 
@@ -166,7 +170,7 @@ export default {
       ],
       things,
       update(S, dt) {
-        if (S.hover !== "go1") {
+        if (S.hover !== "go1" && S.hinting !== "go1") {
           ride.x += ride.dir * 2.5 * dt;
           if (ride.x > ride.hi) ride.dir = -1;
           if (ride.x < ride.lo) ride.dir = 1;
@@ -184,10 +188,6 @@ export default {
           const u = clamp(1 - rail.t / 5, 0, 1);
           const x = Math.round(rail.phase === "in" ? from + (rail.stop - from) * (1 - (1 - u) ** 2) : rail.phase === "out" ? rail.stop + (to - rail.stop) * u * u : rail.stop);
           const img = t.tinted(A.car, T.ambient), y = gy - 17;
-          g.save();
-          g.beginPath();
-          g.rect(inner.x0, inner.y0, inner.x1 - inner.x0, gy - inner.y0);
-          g.clip();
           for (const cx0 of [x, x + CAR + 1]) {
             g.drawImage(img, cx0, y);
             if (S.night >= 0.5) g.drawImage(lit.car, cx0, y);
@@ -199,25 +199,25 @@ export default {
           px(g, PAL.k, x + 18, y - 4, 1, 2);
           px(g, PAL.k, x + 15, y - 2, 5, 2);
           if (rail.phase !== "stop") px(g, PAL.h, rail.dir > 0 ? x + TRAIN - 1 : x, y + 9, 1, 2);
-          g.restore();
           // The train runs behind the platform, so what stands on it is drawn again in front.
           const P = things(S);
           for (const id of ["about", "signin", "writing", "go2"]) g.drawImage(t.tinted(P[id].img, T[P[id].tint]), P[id].x, P[id].y);
         }
         for (const s of still) g.drawImage(t.tinted(s.img, T.ambient), s.x, s.y);
-        // The fountain's jet, and the drops falling back either side.
-        const beat = Math.floor(S.time * 6) % 2;
-        px(g, "#9fb2d6", jet.x, jet.y - 8 - beat, 2, 8 + beat);
-        px(g, "#dbe4f3", jet.x, jet.y - 9 - beat, 2, 2);
-        for (let i = 0; i < 4; i++) {
-          const p = (S.time * 0.9 + i / 4) % 1, reach = 2 + Math.round(p * 8), fall = Math.round(p * p * 9) - 8;
-          px(g, "#c3d0ea", jet.x - reach, jet.y + fall);
-          px(g, "#c3d0ea", jet.x + 1 + reach, jet.y + fall);
-        }
+        // The fountain: a low, slow jet and a drop falling back either side. Quiet, as it is only scenery.
+        if (!jet) return;
+        px(g, "#8fa0c2", jet.x, jet.y - 5, 2, 5);
+        const p = (S.time * 0.3) % 1, reach = 2 + Math.round(p * 5), fall = Math.round(p * p * 6) - 5;
+        px(g, "#8fa0c2", jet.x - reach, jet.y + fall);
+        px(g, "#8fa0c2", jet.x + 1 + reach, jet.y + fall);
       },
       lit(g, S, P) {
         g.drawImage(S.hover === "signin" ? lit.stationOpen : lit.station, P.signin.x, P.signin.y);
         g.drawImage(lit.gondola, P.go1.x, P.go1.y);
+        // Its paper lantern glows; pointed at, the lantern flickers.
+        const flick = S.hover === "go1" && Math.floor(S.time / 0.3) % 2;
+        px(g, flick ? "#e0563a" : PAL.r, P.go1.x + 6, P.go1.y + 14, 3, 3);
+        px(g, flick ? PAL.h : PAL.a, P.go1.x + 6, P.go1.y + 15, 3, 1);
         // The painting keeps its daylight.
         g.drawImage(A.picture, P.go2.x + 3, P.go2.y + 3);
         // The pylon's four lamps; pointed at, they light one after another. Its beacon blinks.

@@ -133,21 +133,36 @@ function hall(g, cx, base, hw) {
   }
 }
 
-// Deer: they wander, graze, come a little way toward the pointer and bow to it, and bow to Doug.
+// When the things stand shoulder to shoulder (a phone), layout has no free ground to offer: only
+// seams between things, or the whole walk range. Then the hall goes up on a hill and the deer live up there.
+const cramped = (L) => !L.gaps.some(([a, b]) => b - a >= 2 && b - a < L.walkRange[1] - L.walkRange[0]);
+const LIFT = 36;
+function hillOf(L) {
+  const w = L.inner.x1 - L.inner.x0, cx = L.inner.x0 + Math.round(w * 0.56), hw = Math.round(clamp(w * 0.27, 34, 58));
+  return { cx, hw, top: (x) => Math.round(clamp(LIFT - (Math.abs(x - cx) - hw - 11) * 0.8, 4, LIFT)) };
+}
+
+// Deer: they wander and graze, come a little way toward the pointer and bow to it, and bow to Doug.
+// They rest only on free ground (the gaps between things), or on the hill's shoulders when there is none.
 function makeHerd(L, A, t) {
-  const [lo, hi] = L.walkRange;
+  const [lo, hi] = L.walkRange, high = cramped(L), hill = hillOf(L);
+  const rests = high ? [-1, 1].map((s) => [hill.cx + s * (hill.hw - 2) - 3, hill.cx + s * (hill.hw - 2) + 3]) : L.gaps;
+  const feet = high ? (x) => L.gy - hill.top(x) + 1 : L.walk;
+  const off = ([a, b], x) => Math.max(a - x, x - b, 0);
+  const home = (x) => rests.reduce((a, b) => (off(a, x) <= off(b, x) ? a : b));
   const flip = (img) => { const c = t.canvas(img.width, img.height), g = c.getContext("2d"); g.translate(img.width, 0); g.scale(-1, 1); g.drawImage(img, 0, 0); return c; };
   const frames = {};
   for (const name of ["Stand", "Step", "Bow", "Graze", "Chew"]) frames[name] = [flip(A[`deer${name}`]), A[`deer${name}`]];
-  const count = hi - lo > 170 ? 3 : 2;
-  const wide = [...L.gaps].sort((a, b) => b[1] - b[0] - (a[1] - a[0]));
+  const count = high || L.W < 200 ? 2 : 3;
+  const wide = [...rests].sort((a, b) => b[1] - b[0] - (a[1] - a[0]));
   const spot = (i) => { const [a, b] = wide[i % wide.length]; return clamp((a + b) / 2, lo + 6, hi - 6); };
   const deer = Array.from({ length: count }, (_, i) => ({ x: spot(i), dir: i % 2 ? 1 : -1, mode: i === 1 ? "graze" : "stand", t: 1 + i * 1.7, to: 0, cool: 0 }));
   const birds = Array.from({ length: L.portrait ? 3 : 2 }, (_, i) => ({ x: L.inner.x0 + 20 + i * 47, y: L.inner.y0 + 8 + i * 9 + Math.round((L.gy - L.inner.y0) * 0.12 * i), v: 5 + i * 2 }));
   return {
     update(S, dt) {
       const p = S.pointer, fig = S.actors.fig;
-      const called = p && p.y > L.gy - 40 && p.y < L.gy + 14 && p.x > lo && p.x < hi ? p.x : null;
+      // Not while a thing is pointed at: a deer must not walk in front of what is about to be clicked.
+      const called = !high && !S.hover && !S.hinting && p && p.y > L.gy - 40 && p.y < L.gy + 14 && p.x > lo && p.x < hi ? p.x : null;
       const nearest = called === null ? null : deer.reduce((a, b) => (Math.abs(a.x - called) < Math.abs(b.x - called) ? a : b));
       for (const d of deer) {
         d.t -= dt;
@@ -157,17 +172,18 @@ function makeHerd(L, A, t) {
           d.mode = Math.abs(called - d.x) > 13 ? "walk" : "bow";
           d.to = called - d.dir * 12;
           d.t = 1.5;
-        } else if (d.mode !== "walk" && d.mode !== "bow" && d.cool <= 0 && Math.abs(fig.x - d.x) < 17) {
+        } else if (d.mode !== "walk" && d.mode !== "bow" && d.cool <= 0 && !high && Math.abs(fig.x - d.x) < 17) {
           d.dir = fig.x > d.x ? 1 : -1;
           d.mode = "bow";
           d.t = 1.6;
           d.cool = 9;
         } else if (d.t <= 0) {
-          const r = S.rand();
+          // Left in front of a thing (it came to the pointer, or bowed there): go back to free ground.
+          const away = off(home(d.x), d.x) > 1, r = away ? 0 : S.rand();
           d.mode = r < 0.4 ? "walk" : r < 0.8 ? "graze" : "stand";
           d.t = d.mode === "walk" ? 9 : 2 + S.rand() * 4;
           if (d.mode === "walk") {
-            const [a, b] = L.gaps[Math.floor(S.rand() * L.gaps.length)];
+            const [a, b] = away ? home(d.x) : rests[Math.floor(S.rand() * rests.length)];
             d.to = clamp(a + S.rand() * (b - a), lo + 6, hi - 6);
             d.dir = d.to > d.x ? 1 : -1;
           }
@@ -193,7 +209,7 @@ function makeHerd(L, A, t) {
       for (const d of deer) {
         const name = d.mode === "walk" ? (Math.floor(S.time * 5) % 2 ? "Step" : "Stand") : d.mode === "graze" ? (beat % 3 ? "Graze" : "Chew") : d.mode === "bow" ? (Math.floor(S.time * 2.4) % 2 ? "Bow" : "Stand") : "Stand";
         const x = Math.round(d.x);
-        g.drawImage(t.tinted(frames[name][d.dir > 0 ? 1 : 0], T.ambient), x - (d.dir > 0 ? 5 : 9), L.walk(x) - 10);
+        g.drawImage(t.tinted(frames[name][d.dir > 0 ? 1 : 0], T.ambient), x - (d.dir > 0 ? 5 : 9), feet(x) - 10);
       }
     },
   };
@@ -216,14 +232,14 @@ export default {
       back(g) {
         const { inner } = L, w = inner.x1 - inner.x0, rand = t.rng(11);
         sky(g, L, rand);
-        const cx = inner.x0 + Math.round(w * 0.56), hw = Math.round(clamp(w * 0.27, 34, 58));
+        const { cx, hw, top: hillTop } = hillOf(L);
         const tall = L.portrait ? Math.min(L.tallH * 0.62, 150) : Math.min(L.tallH * 0.8, 120);
         for (let x = inner.x0 + 6; x < inner.x1 - 4; x += 17 + Math.floor(rand() * 22)) pine(g, x, L.gy + 2, Math.round(tall * (0.45 + rand() * 0.55)), rand);
-        // On a tall phone the hall stands on a hill with a stair, so it shows above the things in front.
-        const lift = L.portrait ? 36 : 0;
+        // On a phone the hall stands on a hill with a stair, so it shows above the things in front.
+        const lift = L.portrait || cramped(L) ? LIFT : 0;
         if (lift) {
           for (let x = inner.x0; x < inner.x1; x++) {
-            const top = Math.round(clamp(lift - (Math.abs(x - cx) - hw - 5) * 0.8, 4, lift));
+            const top = hillTop(x);
             px(g, "#b6d0a8", x, L.gy - top, 1, top + 3);
             px(g, "#cbdfbd", x, L.gy - top, 1, 1 + ((x * 5) % 3 === 0 ? 1 : 0));
           }

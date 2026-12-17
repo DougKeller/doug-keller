@@ -45,9 +45,9 @@ function thing(g, S, T, p) {
 }
 
 // The thing being pointed at gets a white ring, as in an old adventure game. A thing with no
-// picture of its own (a window), or with a larger click area (the burrow), gets a frame instead.
+// picture of its own (a window), or one marked `frame` (the burrow), gets a frame instead.
 function pointed(g, S, on, still) {
-  const box = on.hit ?? (on.img ? null : on);
+  const box = on.frame ? on.hit : on.img ? null : on;
   if (box) {
     const { x, y, w, h } = box;
     px(g, PAL.k, x - 2, y - 2, w + 4, h + 4);
@@ -92,7 +92,9 @@ export function render(g, S, P) {
     px(g, PAL.h, L.burrowLamp.x, L.burrowLamp.y);
     S.made.lit?.(g, S, P);
   }
-  if (P[S.hover]) pointed(g, S, P[S.hover], still);
+  if (S.flash > 0) for (const id of ["about", "writing", "signin", "go1", "go2", "build"]) pointed(g, S, P[id], still);
+  else if (P[S.hover]) pointed(g, S, P[S.hover], still);
+  else if (P[S.hinting]) pointed(g, S, P[S.hinting], still);
   drawGlow(g, S);
   g.drawImage(S.glass, 0, 0);
 }
@@ -107,7 +109,8 @@ export function mosaic(g, S, scratch, amount) {
   scratch.height = h;
   const s = scratch.getContext("2d");
   s.imageSmoothingEnabled = false;
-  s.drawImage(g.canvas, 0, 0, w * block, h * block, 0, 0, w, h);
+  // The last column and row may be part blocks: sample only what the picture has.
+  s.drawImage(g.canvas, 0, 0, S.L.W, S.L.H, 0, 0, S.L.W / block, S.L.H / block);
   g.imageSmoothingEnabled = false;
   g.drawImage(scratch, 0, 0, w, h, 0, 0, w * block, h * block);
 }

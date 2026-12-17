@@ -55,7 +55,7 @@ export function makeScene(vw, vh, assets, def, before) {
   const made = def.make(L, A, tools);
   const S = {
     L, A, def, made, rand: Math.random, time: before?.time ?? 0, night: before?.night ?? def.night, nightTo: def.night,
-    hover: null, pointer: null, rain: 0, intro: 0, leaving: null, hint: 3,
+    hover: null, pointer: null, rain: 0, intro: 0, leaving: null, hint: 1.2,
     back: makeBackdrop(L, A, def, made), glass: makeGlass(L), bridge: L.pond ? makeBridge(L) : null, statics: [],
     decor: decor(L, A, def.decor ?? ["tuft", "tuft", "fern", "flower", "mushroom"]), fx: makeFx(), actors: makeActors(L, Math.random),
   };
@@ -76,10 +76,11 @@ export function pose(S) {
     p.w ??= p.img.width;
     p.h ??= p.img.height;
   }
-  P.doug = { img: figImg, x: Math.round(fig.x) - 4, y: L.walk(Math.round(fig.x)) - figImg.height + 1, w: figImg.width, h: figImg.height };
+  // Doug carries his own light, so he can be found after dark.
+  P.doug = { tint: "lamp", img: figImg, x: Math.round(fig.x) - 4, y: L.walk(Math.round(fig.x)) - figImg.height + 1, w: figImg.width, h: figImg.height };
   // The crab moves, so the whole burrow is its click area.
   P.build = {
-    img: crabImg, x: Math.round(crab.x) - 7, y: L.burrow.floor - crabImg.height + 1 + (crab.duck > 0 ? 1 : 0), w: crabImg.width, h: crabImg.height, tint: "lamp",
+    img: crabImg, x: Math.round(crab.x) - 7, y: L.burrow.floor - crabImg.height + 1 + (crab.duck > 0 ? 1 : 0), w: crabImg.width, h: crabImg.height, tint: "lamp", frame: true,
     hit: { x: L.burrow.x0, y: L.burrow.top, w: L.burrow.x1 - L.burrow.x0, h: L.burrow.floor - L.burrow.top + 1 },
   };
   return P;

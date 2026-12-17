@@ -2,48 +2,47 @@
 // shown as it is (tint "none"): dim walls, glowing signs. The billboard tower and the arcade mouth
 // are painted in code, because their lights come in several frames.
 export const C = {
-  ink: "#1a1717", wall: "#62403e", wallDark: "#452c2f", brown: "#653c2d", sand: "#d2b9a1", yellow: "#f0b23c",
+  ink: "#1a1717", pink: "#e0607f", wall: "#62403e", wallDark: "#452c2f", brown: "#653c2d", sand: "#d2b9a1", yellow: "#f0b23c",
   red: "#e0392b", cyan: "#57c3d4", hot: "#fff1c4", slate: "#7d90ae", slateDark: "#3b4663", deep: "#2c2230", mid: "#8a6a5c",
 };
 
 export const palette = {
   "1": C.sand, "2": C.wall, "3": C.brown, "4": C.slate, "5": C.ink, "6": C.yellow, "7": C.red, "8": C.slateDark,
-  "9": C.hot, e: C.cyan, m: C.mid, z: C.deep, q: "#a8584c", j: "#6577a0", v: "#b09468",
+  "9": C.hot, e: C.cyan, m: C.mid, z: C.deep, o: "#33293a", u: "#2a2e44",
 };
 
 const rep = (s, n) => s.repeat(n);
-const strips = (a, b, c, d, e) => `.5z${a}z${b}z${c}z${d}z${e}z5.`;
 
-// An izakaya wall: paper menu strips with brush marks, under a striped awning.
-const menu = [
-  `..${rep("5", 20)}..`,
-  `.5${rep("r2r", 6)}r25.`,
-  `5${rep("rr2", 7)}r5`,
-  rep("5", 24),
-  `.5${rep("z", 20)}5.`,
-  strips("111", "191", "111", "111", "11"),
-  strips("151", "151", "151", "151", "55"),
-  strips("111", "151", "111", "151", "11"),
-  strips("151", "111", "151", "111", "11"),
-  strips("151", "151", "151", "151", "55"),
-  strips("111", "111", "111", "151", "11"),
-  strips("151", "151", "111", "111", "11"),
-  strips("111", "zzz", "151", "151", "zz"),
-  strips("151", "777", "111", "zzz", "zz"),
-  strips("zzz", "797", "zzz", "666", "66"),
-  strips("zzz", "777", "zzz", "696", "96"),
-  strips("zzz", "zzz", "zzz", "666", "66"),
-  `.5${rep("m", 20)}5.`,
-  `.5${rep("3", 20)}5.`,
-  `.5${rep("32", 10)}5.`,
-  `.${rep("5", 22)}.`,
+// An izakaya's wall of paper: long menu strips hung from a beam, each with brush marks down it and
+// some with a red seal, and the open ledger propped on the counter below, its pages ruled.
+const MARK = { a: "1111", b: "1551", c: "1511", d: "1151", s: "1771", z: "zzzz" };
+const HUNG = ["abcadbacbdsa", "acbdabcsazzz", "adbacbdabcaz", "abdcabsazzzz"];
+const hung = (shift) => Array.from({ length: 12 }, (_, i) => {
+  const row = i > 0 && i < 7 ? 1 + ((i - 1 + shift) % 6) : i;
+  return `.5z${HUNG.map((strip) => MARK[strip[row]]).join("z")}z5.`;
+});
+const page = (...rows) => rows.map((r) => `.5zz5${r[0]}5${r[1]}5zz5.`);
+const paper = (shift) => [
+  `..${rep("5", 21)}..`,
+  `.5${rep("3", 21)}5.`,
+  `.${rep("5", 23)}.`,
+  ...hung(shift),
+  `.5zz${rep("5", 8)}z${rep("5", 8)}zz5.`,
+  ...page(["9999999", "9999999"], ["9555559", "9555599"], ["9999999", "9999999"], ["9555599", "9555559"], ["9999999", "9999999"], ["9555559", "9559999"]),
+  `.5zz${rep("5", 17)}zz5.`,
+  `.5${rep("m", 21)}5.`,
+  `.5${rep("3", 21)}5.`,
+  `.${rep("5", 23)}.`,
 ];
+const menu = paper(0);
 // Pointed at: the brush marks shuffle, as if the slips were being rewritten.
-const menuFlip = menu.map((row, i) => (i >= 5 && i <= 10 ? menu[5 + ((i - 5 + 2) % 6)] : row));
+const menuFlip = paper(2);
 
-// A storefront under a lit sign. The shutter is half up; pointed at, it rolls right up.
-const side = ["5m5995m", "5m5995m", "5m5555m", "5mm55mm", "5m7777m", "5m7967m", "5m7777m", "5mm55mm", "5mmmmmm", "5mmmmmm", "5mmmmmm", "5mmmmmm"];
-const slatA = rep("4", 13), slatB = rep("8", 13), bar = "5555559955555", noren = "7757757757757", glow = rep("9", 13), counter = "9966699996699", floor = rep("6", 13);
+// A storefront under a lit sign: the vermilion door with its brass knob, and beside it a window
+// with the shutter half down. Pointed at, the door swings in and the shutter rolls up.
+const leaf = ["rrrrrrrrr", "rRRRrRRRr", "rRRRrRRRr", "rRRRrRRRr", "rrrrrrrrr", "rrrrrrryr", "rrrrrrrrr", "rRRRrRRRr", "rRRRrRRRr", "rRRRrRRRr", "rrrrrrrrr", "rrrrrrrrr"];
+const ajar = leaf.map((row, i) => `${i > 9 ? "6666" : "9999"}5${i === 5 ? "yrRr" : "rrRr"}`);
+const slatA = rep("4", 8), slatB = rep("8", 8), bar = rep("5", 8), glow = rep("9", 8), goods = "96699669", wall = rep("m", 8);
 const shopTop = [
   `.${rep("5", 24)}.`,
   `5${rep("6", 24)}5`,
@@ -53,12 +52,12 @@ const shopTop = [
   `5${rep("6", 24)}5`,
   rep("5", 26),
   `.5${rep("m", 22)}5.`,
-  `.5m${rep("5", 15)}m5555m5.`,
+  `.5m${rep("5", 11)}m${rep("5", 8)}m5.`,
 ];
-const door = (rows) => rows.map((d, i) => `.5m5${d}${side[i]}5.`);
+const front = (door, win) => door.map((d, i) => `.5m5${d}5m${win[i]}m5.`);
 const shopEnd = [`.${rep("5", 24)}.`];
-const shop = [...shopTop, ...door([slatA, slatB, slatA, slatB, slatA, bar, noren, noren, glow, counter, glow, floor]), ...shopEnd];
-const shopOpen = [...shopTop, ...door([slatA, bar, noren, noren, glow, glow, glow, glow, glow, counter, glow, floor]), ...shopEnd];
+const shop = [...shopTop, ...front(leaf, [slatA, slatB, slatA, slatB, bar, glow, goods, glow, bar, wall, wall, wall]), ...shopEnd];
+const shopOpen = [...shopTop, ...front(ajar, [slatA, bar, glow, glow, glow, glow, goods, glow, bar, wall, wall, wall]), ...shopEnd];
 
 // Scenery: a twin-globe street lamp and a traffic light on an arm (its lamps are lit in code).
 const lamp = [
@@ -83,12 +82,11 @@ const signal = [
   ".......555",
 ];
 
-// Passers-by, seen from behind in the dark. Their legs are drawn in code.
-const walkerA = [".555.", ".5m5.", ".555.", "qqqqq", "6qqqq", "6qqqq", ".qqq.", ".qqq."];
-const walkerB = [".555.", ".555.", ".555.", "jjjjj", "jjjjj", "jjjjj", ".jjj.", ".jjj."];
-const walkerC = [".555.", "55555", ".5m5.", "vvvvv", "vvvv3", "vvvv3", ".vvv.", ".vvv."];
+// Passers-by: dim silhouettes against the shop windows. Their legs are drawn in code.
+const walkerA = [".555.", ".555.", ".555.", "ooooo", "ooooo", "ooooo", ".ooo.", ".ooo."];
+const walkerB = [".555.", "55555", ".555.", "uuuuu", "uuuuu", "uuuuu", ".uuu.", ".uuu."];
 
-export const sprites = { menu, menuFlip, shop, shopOpen, lamp, signal, walkerA, walkerB, walkerC };
+export const sprites = { menu, menuFlip, shop, shopOpen, lamp, signal, walkerA, walkerB };
 
 const disc = (p, colour, cx, cy, r) => {
   for (let dy = -r; dy <= r; dy++) {
@@ -180,7 +178,7 @@ export function makeArcade(t, hot) {
     p(C.ink, x, outer(x), 1, H - outer(x));
     if (x > 0 && x < W - 1) {
       p(x < 3 || x > W - 4 ? C.slateDark : C.slate, x, outer(x) + 1, 1, H - outer(x) - 2);
-      p("#a9b8cf", x, outer(x) + 1);
+      p(x > 4 && x < W - 5 ? C.pink : "#a9b8cf", x, outer(x) + 1);
     }
     if (x > 3 && x < W - 4) p(C.ink, x, inner(x) - 1, 1, H - inner(x));
     if (x > 4 && x < W - 5) p(C.deep, x, inner(x), 1, H - inner(x) - 1);
@@ -200,10 +198,10 @@ export function makeArcade(t, hot) {
   [0.86, 0.6, 0.4, 0.26].forEach((s, i) => {
     for (const dir of [-1, 1]) p(i === hot ? C.hot : C.yellow, cx + dir * 8 * s, vy + (inner(6) + 1 - vy) * s);
   });
-  // The sign on the keystone.
-  p(C.ink, 10, 0, 10, 5);
-  p(C.red, 11, 1, 8, 3);
-  p(C.hot, 13, 2, 4, 1);
+  // Tokyo's emblem on the arch: a bar of pink neon.
+  p(C.ink, 7, 0, 16, 5);
+  p(C.pink, 8, 1, 14, 3);
+  p("#ffd0dc", 10, 2, 10, 1);
   return c;
 }
 

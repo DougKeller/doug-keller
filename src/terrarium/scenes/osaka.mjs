@@ -1,11 +1,11 @@
-// Osaka after dark: a tower of billboards, an izakaya's wall of paper menus, a shop with its
-// shutter half up, and the mouth of a covered arcade (the way to Tokyo). The print lit on the
+// Osaka after dark: a tower of billboards, an izakaya's wall of paper menus, a shop with a
+// vermilion door, and the mouth of a covered arcade (the way to Tokyo). The print lit on the
 // museum wall is the way to Nara. People drift past.
 import { C, makeArcade, makeTower, paintPrint, palette, sprites } from "./osaka-sprites.mjs";
 
 const px = (g, colour, x, y, w = 1, h = 1) => { g.fillStyle = colour; g.fillRect(x, y, w, h); };
 // Scenery is kept dimmer than the things a visitor can press.
-const SIGNS = ["#8f6c2b", "#7f2c27", "#35707a", "#91846f", "#8f6c2b"];
+const SIGNS = ["#6a5632", "#5c302d", "#31525a", "#696156", "#6a5632"];
 const WALLS = ["#3a2628", "#45302d", "#33252b", "#2e2a3a", "#4a3330"];
 
 function sky(g, L, rand, floor) {
@@ -72,7 +72,7 @@ function street(g, L, rand) {
     px(g, "#1f171c", x + w - 1, top, 1, h);
     px(g, "#1f171c", x, top, w, 1);
     for (let wy = top + 3; wy < gy - 14; wy += 5) {
-      for (let wx = x + 2; wx < x + w - 3; wx += 4) px(g, rand() < 0.3 ? "#94712e" : rand() < 0.5 ? "#4f4144" : "#241c22", wx, wy, 2, 3);
+      for (let wx = x + 2; wx < x + w - 3; wx += 4) px(g, rand() < 0.3 ? "#74602f" : rand() < 0.5 ? "#4f4144" : "#241c22", wx, wy, 2, 3);
     }
     // A sign hung down the side of the building, with marks on it.
     const signs = 1 + Math.floor(rand() * 2);
@@ -93,9 +93,9 @@ function street(g, L, rand) {
     // The shop at street level: an awning over a lit window.
     px(g, SIGNS[Math.floor(rand() * 3)], x, gy - 13, w - 1, 2);
     px(g, "#1f171c", x, gy - 11, w - 1, 1);
-    px(g, "#6e5234", x + 1, gy - 10, w - 3, 8);
-    px(g, "#85653c", x + 1, gy - 10, w - 3, 2);
-    for (let wx = x + 4; wx < x + w - 3; wx += 4) px(g, "#4a3424", wx, gy - 10, 1, 8);
+    px(g, "#56422f", x + 1, gy - 10, w - 3, 8);
+    px(g, "#665036", x + 1, gy - 10, w - 3, 2);
+    for (let wx = x + 4; wx < x + w - 3; wx += 4) px(g, "#3c2c22", wx, gy - 10, 1, 8);
     px(g, "#241c22", x + w - 6, gy - 9, 3, 7);
     x += w;
   }
@@ -128,7 +128,7 @@ export default {
   palette,
   surface: ["#b9b2a6", "#8f8a86", "#6b6670"],
   decor: [],
-  slots: [{ id: "about", w: 24 }, { id: "writing", w: 24 }, { id: "signin", w: 26 }, { id: "go2", w: 30 }],
+  slots: [{ id: "about", w: 24 }, { id: "writing", w: 25 }, { id: "signin", w: 26 }, { id: "go2", w: 30 }],
   make(L, A, t) {
     const { inner, gy } = L, top = inner.y0;
     const print = { w: 26, h: 34, y: Math.max(top + 16, gy - 42 - 34) };
@@ -141,11 +141,15 @@ export default {
     const gap = L.at.writing - L.at.about - 24;
     const lamp = gap >= 16 ? t.stand(A.lamp, L.at.writing - Math.round(gap / 2) - 4) : null;
     const signal = gap >= 16 ? t.stand(A.signal, L.at.go2 - Math.round(gap / 2) - 6) : null;
-    const lights = [[L.at.about + 12, 15], [L.at.writing + 12, 14], [L.at.signin + 9, 18], [L.at.go2 + 15, 20]].map(([x, r]) => ({ x, y: gy - 3, r, colour: [90, 62, 24] }));
+    const lights = [[L.at.about + 12, 15], [L.at.writing + 12, 15], [L.at.signin + 9, 18], [L.at.go2 + 15, 20]].map(([x, r]) => ({ x, y: gy - 3, r, colour: [90, 62, 24] }));
     if (lamp) lights.push({ x: lamp.x + 4, y: gy - 6, r: 22, colour: [70, 50, 26] });
-    const walkers = [A.walkerA, A.walkerB, A.walkerC].slice(0, inner.x1 - inner.x0 > 170 ? 3 : 2).map((img, i) => ({
-      img, x: inner.x0 + 12 + (inner.x1 - inner.x0 - 24) * [0.2, 0.62, 0.85][i], v: [7, -5, 9][i], step: i * 0.4,
+    // Two passers-by, no more. They walk behind the things on the street, never in front of them.
+    const walkers = [A.walkerA, A.walkerB].map((img, i) => ({
+      img, x: inner.x0 + 12 + (inner.x1 - inner.x0 - 24) * [0.28, 0.66][i], v: [6, -5][i], step: i * 0.4,
     }));
+    const open = new Path2D();
+    open.rect(inner.x0, top, inner.x1 - inner.x0, gy + 8 - top);
+    for (const [id, w] of [["about", 24], ["writing", 25], ["signin", 26], ["go2", 30]]) open.rect(L.at[id], gy - 30, w, 40);
     return {
       back(g) {
         sky(g, L, t.rng(3), gy - 34);
@@ -177,12 +181,15 @@ export default {
         }
       },
       draw(g, S) {
+        g.save();
+        g.clip(open, "evenodd");
         for (const w of walkers) {
           const x = Math.round(w.x), feet = L.ground(x + 2) + 1, apart = Math.floor(w.step) % 2;
           g.drawImage(w.img, x, feet - 11 - (apart ? 0 : 1));
           px(g, C.ink, x + (apart ? 1 : 2), feet - 3, 1, 4);
           px(g, C.ink, x + (apart ? 3 : 2), feet - 3, 1, apart ? 4 : 3);
         }
+        g.restore();
       },
       // The traffic light changes, and the mast on the tower blinks. Both are above head height.
       lit(g, S, P) {

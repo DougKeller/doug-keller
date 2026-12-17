@@ -18,30 +18,35 @@ The home page is a scene, not a document. Its rules:
 - **Every clickable thing is a real link or button** laid over the canvas, at least 44px, named for screen readers. The canvas only draws.
 - **One sign that a thing can be clicked:** a white one-pixel ring on hover and focus. Now and then one of them glints, as a hint.
 - **Whole pixels.** The scene is drawn small and shown at a whole number of screen pixels per scene pixel. Borders, shadows and tags in the scene are sized in that unit (`--px`).
-- **One set of sprite colours.** Sprites are drawn in day colours (`palette.mjs`). Night is a light map multiplied over the scene, with lamps, windows and fireflies punched through it.
+- **Six places, one set of roles.** Every place has something tall in four parts (Experience), something of paper (Writing), a door (Sign in) and two ways out (a window, painting, alley, train or gate). The crab and the figure are the same everywhere.
+- **Travel is a cut, not a fade.** The picture closes in on the way out in five steps while it breaks into blocks, then the new place resolves out of blocks.
+- **Sprites are drawn in day colours.** Night is a light map multiplied over the still scenery once per night level, with each place's lamps, windows and signs lit on top.
 - **Stepped, not smooth.** Day and night change in six steps; panels grow out of the thing clicked in six.
 - **The address is the state.** The open panel is the path, so refresh, share and back all work.
 - **Reduced motion stops the scene.** It still draws, lights and responds to clicks; nothing moves by itself.
 
 ## Colour
 
-Both palettes were measured from my own photographs. The visitor picks one; Auto follows the system.
+There is one theme for each place, in `templates/themes.mjs`. Its colours come from that place's mood
+board: the ones that set it apart from the rest of the trip. The visitor picks one by travelling in the
+tank or with the picker on other pages; Auto is Kyoto by day and Tokyo by night.
 
-| Token | Kyoto (light) | Tokyo (dark) | Use |
-| --- | --- | --- | --- |
-| `--paper` | `#ebe5dc` | `#151415` | Page background |
-| `--panel` | `#e2dbcf` | `#1f1c1f` | Claim box |
-| `--ink` | `#201c1b` | `#e7dccb` | Body text, rules |
-| `--muted` | `#5b5448` | `#b09d8b` | Secondary text, labels, numbers |
-| `--rule` | `#cbc2b4` | `#3a3336` | Hairlines |
-| `--signal` | `#a33a24` | `#e0607f` | Links, the article marker, panel and tag shadows, the reading-progress bar |
-| `--tint` | `#a33a241f` | `#e0607f26` | Link hover and focus fill |
-| `--shadow` | `#b7442e55` | `#d0496a66` | Title offset shadow |
+| Place | | `--paper` | `--panel` | `--ink` | `--muted` | `--rule` | `--signal` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kyoto | light | `#ebe5dc` | `#e2dbcf` | `#201c1b` | `#5b5448` | `#cbc2b4` | `#a33a24` |
+| Tokyo | dark | `#151415` | `#1f1c1f` | `#e7dccb` | `#b09d8b` | `#3a3336` | `#e0607f` |
+| Kanazawa | light | `#e7e9e6` | `#dcdfda` | `#1f2320` | `#515a50` | `#c3c9c1` | `#01548b` |
+| Hakone | dark | `#1d1a19` | `#28231f` | `#e6ded2` | `#b0a08e` | `#40372f` | `#b0c8e6` |
+| Nara | light | `#f0ebe4` | `#e6dfd6` | `#2a2422` | `#5d544e` | `#d1c6bb` | `#2a5cab` |
+| Osaka | dark | `#1a1717` | `#251f1e` | `#ecdfd0` | `#b5a08f` | `#3d3230` | `#f0b23c` |
 
-In the tank the same vermilion is the door, the bridge, the pencil and the pagoda by day; the pink is the house's window by night.
+`--paper` is the page, `--panel` the claim box, `--ink` body text and rules, `--muted` secondary text,
+`--rule` hairlines, and `--signal` the accent: links, the article marker, panel and tag shadows and the
+reading-progress bar. `--tint` (link hover fill) and `--shadow` (title offset shadow) are the accent at
+15% and 33%.
 
 Rules: outside the tank, the accent marks links, the article marker, panel shadows and the reading-progress bar, and nothing else.
-All text meets WCAG AA (4.5:1). The lowest pair is accent on panel at 4.79:1. A hovered or focused link turns to ink on its tint (above 10:1).
+All text meets WCAG AA (4.5:1) in every theme; the build fails otherwise. A hovered or focused link turns to ink on its tint (above 10:1).
 
 ## Type
 
@@ -64,7 +69,7 @@ All text meets WCAG AA (4.5:1). The lowest pair is accent on panel at 4.79:1. A 
 - **App row (directory):** the app's address, then its name and one-line summary. Same row as writing.
 - **Sign in / Sign out:** the house in the tank; on other pages a plain link at the far end of the header, sharing the first row with the logo on phones.
 - **Claim box:** panel background, 8px accent left border, "The claim" label.
-- **Theme picker:** three radios (Auto, Kyoto, Tokyo) as one segmented control; the choice is bold with an accent underline. In the tank the stone lantern flips between Kyoto and Tokyo and sets the same radios, so the choice carries to every page.
+- **Theme picker:** seven radios (Auto and the six places) as one segmented control, each with a swatch of its paper and accent; the choice is bold with an accent underline. On a phone only the chosen one shows its name. Travelling in the tank sets the same radios, so the choice carries to every page.
 - **Touch targets:** every link outside running text is at least 44px tall.
 
 ## Effects

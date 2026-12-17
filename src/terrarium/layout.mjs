@@ -34,7 +34,7 @@ export function layout(vw, vh, slots) {
   const ih = inner.y1 - inner.y0;
   // On a tall window the ground is deep, which lifts the garden toward the middle of the screen.
   const portrait = H > W;
-  const soil = clamp(Math.round(ih * (portrait ? 0.36 : 0.2)), 34, 170);
+  const soil = clamp(Math.round(ih * (portrait ? 0.3 : 0.2)), 34, 170);
   const gy = inner.y1 - soil;
   const pebbleTop = inner.y1 - Math.min(24, Math.round(soil * 0.3));
 
@@ -74,10 +74,13 @@ export function layout(vw, vh, slots) {
   }
   gaps.push([edge, inner.x1 - 7]);
   const open = gaps.filter(([lo, hi]) => hi - lo >= 2);
+  // On the narrowest phones nothing is wide enough: then he stops at the seams between things,
+  // so he covers an edge of two things and never the middle of one.
+  const seams = order.slice(1).map((id) => [at[id] - 1, at[id] - 1]);
 
   return {
     scale, W, H, shelf, tank, inner, gy, soil, pebbleTop, pond, ground, walk, inPond, win, burrow, portrait, at, w,
-    gaps: open.length ? open : [[inner.x0 + 7, inner.x1 - 7]],
+    gaps: open.length ? open : seams,
     burrowLamp: { x: Math.round((burrow.x0 + burrow.x1) / 2) - 6, y: burrow.top + 3 },
     crabRange: [burrow.x0 + 9, burrow.x1 - 25],
     walkRange: [inner.x0 + 7, inner.x1 - 7],

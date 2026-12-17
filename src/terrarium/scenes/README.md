@@ -48,11 +48,11 @@ It returns:
 | --- | --- |
 | `back(g)` | Paints the scenery behind everything, inside the glass and above the ground: sky, far buildings, a window. Drawn once. Clipped to the glass. Draw it for any width and height; a tall phone has a lot of sky. |
 | `statics` | `[{img, x, y}]`: things that never move and cannot be clicked. |
-| `things(S)` | Called every frame. Must return `about`, `writing`, `signin`, `go1`, `go2`, each `{img, x, y}`. Options: `sway` (a number: sways like a plant), `tint` (`"moon"`, `"lamp"`, `"neon"`: lit a little at night; `"none"`: glows, never darkened), `w`/`h` with no `img` (a rectangle on the back wall, such as a window: it gets a frame when pointed at). `go1` and `go2` need `to: "<place id>"`. `S.hover` is the id being pointed at and `S.time` the clock, for a hover animation. |
+| `things(S)` | Called every frame. Must return `about`, `writing`, `signin`, `go1`, `go2`, each `{img, x, y}`. Options: `sway` (a number: sways like a plant), `tint` (`"moon"`, `"lamp"`, `"neon"`: lit a little at night; `"none"`: glows, never darkened), `w`/`h` with no `img` (a rectangle on the back wall, such as a window: it gets a frame when pointed at). `go1` and `go2` need `to: "<place id>"`. `hit: {x, y, w, h}` gives a small or moving thing a larger tap area (the ring still follows the picture). `icon` (a canvas, up to 24 by 16) is the picture for the panel header when the top of `img` would not read. `S.hover` is the id being pointed at and `S.time` the clock, for a hover animation; `S.hinting` is the id whose name is being shown as a hint on a touch screen (treat it like hover for anything that should hold still). |
 | `bright` | `[{x, y, w, h}]`: rectangles that keep their own colours at night (a window onto elsewhere, a lit screen). |
 | `lights` | `[{x, y, r, colour: [r, g, b]}]`: lamps. At night each lights the still scenery around it in three hard rings. Colour is what is added, so keep it low (a warm lamp is `[70, 46, 18]`, neon pink `[40, 10, 22]`). |
 | `lit(g, S, P)` | Called at night after the dark is applied: paint what glows (lamp flames, lit windows, neon), at full colour. `P` has each thing's position. |
-| `update(S, dt)`, `draw(g, S, T)` | Optional moving scenery (a passing train, a deer). `draw` runs each frame behind Doug; `T.ambient` is the night tint for `t.tinted(img, T.ambient)`. Keep per-frame work small: draw images and a few rectangles; never read pixels back. |
+| `update(S, dt)`, `draw(g, S, T)` | Optional moving scenery (a passing train, a deer). `draw` runs each frame behind Doug, clipped to the glass; `T.ambient` is the night tint for `t.tinted(img, T.ambient)`. Keep per-frame work small: draw images and a few rectangles; never read pixels back. |
 
 ## The things, and what they stand for
 
@@ -61,5 +61,14 @@ No words in the scene: nothing a visitor can read. A sign may carry marks that s
 - `about` opens Experience. Something tall with four parts or tiers, one for each place on the timeline.
 - `writing` opens Writing. Something to do with paper, print or script.
 - `signin` is the door to the household's private apps: a door, gate or entrance.
-- `go1`, `go2` lead to other places. Each should read as a way through: a window, a painting, an alley, a train.
+- `go1`, `go2` lead to other places. Each should read as a way through (a window, a painting, an alley,
+  a train) and should show where it leads, with that place's emblem: Kyoto bamboo and a vermilion torii,
+  Nara a deer, Tokyo pink neon, Hakone a mountain with a gondola or the red train, Kanazawa dark lattice
+  and a red-and-white paper lantern, Osaka a yellow billboard with a red disc.
+- The ways out form a ring, so every way out has a way back: Tokyo, Hakone, Kanazawa, Kyoto, Nara,
+  Osaka, and round to Tokyo.
+- A framed picture always means a way out. Writing is never a frame on legs: it shows lines of text
+  (open pages, ruled sheets, spines).
+- Every `signin` has the same mark: a vermilion door (`r`/`R`) with one brass knob pixel (`y`).
+- Nothing that cannot be clicked may be brighter, more saturated or livelier than the things that can.
 - The crab's burrow (How I build) and Doug are added for you.
