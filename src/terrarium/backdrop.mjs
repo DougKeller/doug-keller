@@ -15,7 +15,8 @@ function room(g, L) {
 function windowView(g, L, night) {
   const { x, y, w, h } = L.win;
   const rand = rng(7);
-  px(g, PAL.B, x - 2, y - 2, w + 4, h + 4);
+  const frame = "#a58c6e";
+  px(g, frame, x - 2, y - 2, w + 4, h + 4);
   px(g, night ? ROOM.skyNight : ROOM.skyDay, x, y, w, h);
   if (night) {
     for (let i = 0; i < 14; i++) px(g, PAL.h, x + Math.floor(rand() * w), y + Math.floor(rand() * h * 0.5));
@@ -55,8 +56,8 @@ function windowView(g, L, night) {
     }
     px(g, PAL.u, tx, ty - 11, 1, 3);
   }
-  px(g, PAL.B, x + Math.floor(w / 2), y, 1, h);
-  px(g, PAL.B, x, y + Math.floor(h * 0.45), w, 1);
+  px(g, frame, x + Math.floor(w / 2), y, 1, h);
+  px(g, frame, x, y + Math.floor(h * 0.45), w, 1);
   px(g, PAL.b, x - 3, y + h + 2, w + 6, 2);
 }
 
@@ -164,7 +165,7 @@ function shelf(g, L, rand) {
 // Deep soil is banded, with a few things buried in it.
 function strata(g, L, A, rand) {
   const { inner, pebbleTop } = L;
-  const top = L.burrow.floor + 7;
+  const top = L.gy + 24;
   if (pebbleTop - top < 16) return;
   for (let y = top + 4; y < pebbleTop - 4; y += 11) {
     for (let x = inner.x0; x < inner.x1; x++) {
@@ -173,12 +174,15 @@ function strata(g, L, A, rand) {
   }
   for (let n = 0; n < Math.round((pebbleTop - top) / 18); n++) {
     const img = n % 2 ? A.bone : A.fossil;
+    // Faint, so they read as part of the soil and not as something to press.
+    g.globalAlpha = 0.3;
     g.drawImage(img, inner.x0 + 6 + Math.floor(rand() * (inner.x1 - inner.x0 - 20)), top + 6 + Math.floor(rand() * (pebbleTop - top - 18)));
   }
+  g.globalAlpha = 1;
   // Roots under the bamboo.
   for (const dx of [8, 17, 26, 34]) {
     let x = L.at.bamboo + dx;
-    for (let y = L.burrow.floor + 3; y < Math.min(pebbleTop - 3, L.burrow.floor + 30 + dx); y++) {
+    for (let y = L.gy + 6; y < Math.min(pebbleTop - 3, L.gy + 40 + dx); y++) {
       if (rand() < 0.3) x += rand() < 0.5 ? -1 : 1;
       px(g, PAL.d, x, y);
     }

@@ -33,7 +33,7 @@ export function bindSpots(nav, setHover) {
         el.style.height = `${r.h}px`;
         // Keep the name tag on screen: below the top edge, and clear of the sides.
         const mid = r.x + r.w / 2;
-        el.dataset.tag = r.y < 56 ? "inside" : "above";
+        el.dataset.tag = p.hit ? "below" : r.y < 56 ? "inside" : "above";
         el.dataset.side = mid < 90 ? "left" : mid > window.innerWidth - 90 ? "right" : "mid";
       }
     },

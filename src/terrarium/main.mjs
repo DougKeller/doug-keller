@@ -64,7 +64,7 @@ function update(dt) {
   updateFx(S, dt);
   // Every so often one of the clickable things glints, as a hint that it can be clicked.
   S.hint -= dt;
-  if (S.hint <= 0 && !panels.isOpen()) {
+  if (S.hint <= 0 && !panels.isOpen() && !S.hover) {
     S.hint = 3.5 + S.rand() * 3;
     const ids = Object.keys(P).filter((id) => id !== S.hover);
     const id = ids[Math.floor(S.rand() * ids.length)];

@@ -19,6 +19,7 @@
   font-family: var(--pixel); font-size: 1.25rem; font-weight: 500; line-height: 1; font-variant-ligatures: none; }
 .spot:hover .tag, .spot:focus-visible .tag { visibility: visible; animation: tag-in 0.12s steps(2); }
 .spot[data-tag="inside"] .tag { bottom: auto; top: calc(3 * var(--px)); }
+.spot[data-tag="below"] .tag { bottom: auto; top: calc(100% + 3 * var(--px)); }
 .spot[data-side="left"] .tag { left: 0; translate: 0 0; }
 .spot[data-side="right"] .tag { left: auto; right: 0; translate: 0 0; }
 @keyframes tag-in { from { translate: -50% calc(2 * var(--px)); opacity: 0; } }
@@ -47,8 +48,9 @@
 
 .js .sheet { display: none; position: fixed; z-index: 2; left: 50%; top: 50%; translate: -50% -50%; margin: 0;
   width: min(46rem, 100vw - 8 * var(--px)); max-height: calc(100dvh - 8 * var(--px)); overflow: auto; overscroll-behavior: contain;
-  padding: 0 clamp(1rem, 4vw, 2rem) 1.5rem; background: var(--paper); border: var(--px) solid var(--ink); box-shadow: calc(2 * var(--px)) calc(2 * var(--px)) 0 var(--signal); }
+  padding: 0 clamp(1rem, 4vw, 2rem); background: var(--paper); border: var(--px) solid var(--ink); box-shadow: calc(2 * var(--px)) calc(2 * var(--px)) 0 var(--signal); }
 .js .sheet.open { display: block; }
+/* The foot strip is hidden when there is nothing more to scroll; then it is the panel's bottom margin. */
 .js .sheet-head { position: sticky; top: 0; z-index: 1; background: var(--paper); padding-top: 0.5rem; }
 .js .sheet-head canvas { display: block; }
 /* A panel grows out of the thing that was clicked, in hard steps, and shrinks back into it. */
@@ -58,8 +60,9 @@
 @keyframes sheet-out { from { clip-path: inset(calc(-3 * var(--px))); } to { clip-path: inset(var(--from)); } }
 
 /* More below: a pixel arrow at the foot of a panel, which goes when the panel is scrolled to its end. */
-.js .sheet::after { content: ""; position: sticky; bottom: 0.5rem; display: block; width: 20px; height: 12px; margin: 0.5rem auto -1rem; background: var(--ink);
-  clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 66%, 60% 66%, 60% 100%, 40% 100%, 40% 66%, 20% 66%, 20% 33%, 0 33%); opacity: 0; }
+.js .sheet { --arrow: linear-gradient(var(--ink), var(--ink)); --strip: linear-gradient(var(--paper), var(--paper)); }
+.js .sheet::after { content: ""; position: sticky; bottom: 0; display: block; height: 28px; margin-inline: calc(-1 * clamp(1rem, 4vw, 2rem)); opacity: 0;
+  background: var(--arrow) 50% 8px / 20px 4px no-repeat, var(--arrow) 50% 12px / 12px 4px no-repeat, var(--arrow) 50% 16px / 4px 4px no-repeat, var(--strip); }
 @supports (animation-timeline: scroll()) { .js .sheet::after { animation: more linear both; animation-timeline: scroll(nearest); } }
 @keyframes more { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
 

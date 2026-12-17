@@ -47,7 +47,9 @@ export function layout(vw, vh) {
   const win = { x: Math.round(tank.x + tw * (portrait ? 0.5 : 0.6)), y: inner.y0 + Math.round(ih * 0.1), w: ww, h: wh };
 
   // The crab's burrow: a chamber in the soil, seen in cross-section, left of the pond.
-  const burrow = { x0: inner.x0 + 5, x1: pond.x0 - 5, top: gy + 8, floor: gy + 19 };
+  // In a tall tank it sits deep, clear of the things above it and nearer the thumb.
+  const burrowTop = gy + (portrait ? Math.round(soil * 0.4) : 8);
+  const burrow = { x0: inner.x0 + 5, x1: portrait ? inner.x1 - 5 : pond.x0 - 5, top: burrowTop, floor: burrowTop + 11 };
 
   // Where Doug may stop: on the bridge, or in a gap between things, so he never stands in front of one.
   const gaps = [

@@ -57,7 +57,7 @@ function lightMap(S, P) {
   // The window keeps its own colours.
   px(g, `rgb(${255 - r} ${255 - gr} ${255 - b})`, L.win.x, L.win.y, L.win.w, L.win.h);
   const flicker = Math.floor(S.time * 7) % 3 === 0 ? 1 : 0;
-  glow(g, P.theme.x + 5, P.theme.y + 6, 24 + flicker, ROOM.lampGlow, n);
+  glow(g, P.theme.x + 5, P.theme.y + 6, 16 + flicker, ROOM.lampGlow, n);
   glow(g, P.signin.x + 8, P.signin.y + 13, 10, ROOM.neonGlow, n);
   // Moonlight on the three things that open a panel, so they are the easiest to find in the dark.
   glow(g, P.writing.x + 12, P.writing.y + 4, 17, ROOM.moonGlow, n);
@@ -110,7 +110,16 @@ export function render(g, S, P) {
 
   // The thing being pointed at gets a white ring, as in an old adventure game.
   const on = P[S.hover];
-  if (on) {
+  if (on?.hit) {
+    // The whole burrow can be clicked, so the ring goes round the burrow.
+    const { x, y, w, h } = on.hit;
+    g.fillStyle = PAL.k;
+    g.fillRect(x - 2, y - 2, w + 4, h + 4);
+    g.fillStyle = PAL.h;
+    g.fillRect(x - 1, y - 1, w + 2, h + 2);
+    g.drawImage(dark ? S.backNight : S.backDay, x, y, w, h, x, y, w, h);
+    g.drawImage(on.img, on.x, on.y);
+  } else if (on) {
     if (on.sway) sway(g, ring(on.img), on.x - 2, on.y - 2, S.time, on.sway);
     else g.drawImage(ring(on.img), on.x - 2, on.y - 2);
   }

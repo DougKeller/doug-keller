@@ -43,7 +43,7 @@ export const ROOM = {
   neon: "#e0607f",
   nightTint: [84, 80, 138], // multiplied over the scene at full night
   lampGlow: [70, 46, 18], // added to the light map, per band
-  neonGlow: [64, 16, 34],
+  neonGlow: [40, 10, 22],
   flyGlow: [34, 44, 14],
   moonGlow: [26, 30, 34],
 };
