@@ -83,7 +83,6 @@ systemDark.addEventListener("change", syncPlace);
 // a new order, more slowly. Nothing is skipped and nothing repeats within a round.
 const FIRST_ROUND = ["writing", "about", "build", "go1", "go2", "signin"];
 function hints(dt) {
-  S.flash = Math.max(0, (S.flash ?? 0) - dt);
   if (S.hinting && (S.hintLeft -= dt) <= 0) {
     nav.querySelector(`[data-spot="${S.hinting}"]`).classList.remove("hint");
     S.hinting = null;
@@ -120,6 +119,8 @@ function update(dt) {
 
 let nightClock = 0;
 function frame(dt) {
+  // The flash of rings ends by the clock even when nothing else moves (reduced motion).
+  S.flash = Math.max(0, (S.flash ?? 0) - dt);
   if (!still.matches) update(dt);
   // Day and night change in six hard steps, not a smooth fade.
   nightClock += dt;
