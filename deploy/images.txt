@@ -1,0 +1,3 @@
+# The images the home server's cluster builds from this repository on a push to master
+# (housebot: infra/k3s/build). Name, Dockerfile, build context, build argument or -.
+site  Dockerfile  .  -

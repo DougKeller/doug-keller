@@ -26,7 +26,7 @@ the choice is remembered. With no choice made, the tank shows Kyoto by day and T
 Also: a tap on the glass startles the crab (and the koi, where there is a pond) and rings everything
 that can be clicked for a moment, and the brass mister on the lid makes it rain.
 
-`npm run check` checks the workflows, that no source file passes 300 lines, and that every place has
+`npm run check` checks that no source file passes 300 lines, and that every place has
 a theme and fits the narrowest phone.
 
 - `src/terrarium/` is the scene. `scenes/` holds one file for each place (`scenes/README.md` says what a
@@ -47,12 +47,12 @@ a theme and fits the narrowest phone.
 - `assets/photos/` holds the original photographs. They are not served; the bamboo grove in the tank is drawn from one of them.
 - `build.mjs` writes `dist/`: it copies `site/`, bundles the scene, renders every page and the Atom feed,
   and fails on a missing front-matter field or a link to an article that does not exist.
-- `npm run check` fails on a workflow job without a short timeout, and on a source file over 300 lines.
+- `npm run check` fails on a source file over 300 lines and on a place without a theme.
 
 ```sh
 npm ci
 npm run build                          # writes dist/
-docker build -t doug-keller-site .     # copies dist/ into a small busybox web server image
+docker build -t doug-keller-site .     # checks, builds, and puts the result in a small busybox web server image
 docker run --rm -p 8080:8080 doug-keller-site
 ```
 
@@ -70,9 +70,7 @@ The 2020 Angular version of the site is at the `angular-2020` tag.
 
 ## Deploy
 
-A push to `master` runs `.github/workflows/deploy.yml`: it builds the image and streams it to
-the server over SSH, where the site container restarts on it. Run it by hand from the Actions
-tab with "Run workflow".
-
-Every workflow job must set `timeout-minutes`, at most 2. `npm run check` enforces this and
-the deploy job runs it first.
+A push to `master` deploys. The home server's cluster watches this repository with a read-only
+key, builds the image in `deploy/images.txt` from the `Dockerfile` (which runs `npm run check`
+and the build, so a failure there deploys nothing) and rolls the site over to it. Nothing
+runs on GitHub. How that works is in the housebot repository, `infra/k3s/build/README.md`.
